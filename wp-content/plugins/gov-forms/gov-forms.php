@@ -761,6 +761,22 @@ add_action(
 	}
 );
 
+/** A page's form (meta gov_form) is visible over REST, so a headless front end can show it. */
+function gov_forms_register_page_meta(): void {
+	register_post_meta(
+		'page',
+		'gov_form',
+		array(
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => static fn( $v ) => (string) absint( $v ),
+			'auth_callback'     => static fn() => current_user_can( 'edit_pages' ),
+		)
+	);
+}
+add_action( 'init', 'gov_forms_register_page_meta' );
+
 /** Any page whose "Form" field points to a form shows it under its text (facilities, programs, boards…). */
 add_filter(
 	'the_content',

@@ -175,3 +175,43 @@ add_filter(
 	},
 	30
 );
+
+/**
+ * Quick links for a headless front end: same list as [gov_quick_links],
+ * with this site's own addresses made relative.
+ *
+ * @return array<int,array{label:string,url:string,icon:string}>
+ */
+function gov_departments_quick_links_rest(): array {
+	$home = untrailingslashit( home_url() );
+	return array_map(
+		static function ( $l ) use ( $home ) {
+			$url = (string) $l['url'];
+			if ( 0 === strpos( $url, $home . '/' ) ) {
+				$url = substr( $url, strlen( $home ) );
+			}
+			return array(
+				'label' => (string) $l['label'],
+				'url'   => $url,
+				'icon'  => (string) ( $l['icon'] ?? 'info' ),
+			);
+		},
+		gov_departments_quick_links()
+	);
+}
+
+/** GET /wp-json/gov/v1/quick-links. */
+add_action(
+	'rest_api_init',
+	static function () {
+		register_rest_route(
+			'gov/v1',
+			'/quick-links',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'callback'            => static fn() => array( 'links' => gov_departments_quick_links_rest() ),
+			)
+		);
+	}
+);

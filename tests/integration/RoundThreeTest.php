@@ -184,6 +184,12 @@ final class RoundThreeTest extends WP_UnitTestCase {
 		$this->assertSame( '1', get_post_meta( $r['ids']['report-a-concern-form'], 'gov_track', true ) );
 		$this->assertSame( (string) $r['ids']['report-a-concern-form'], get_post_meta( $r['ids']['report-a-concern'], 'gov_form', true ) );
 		$this->assertStringContainsString( 'Report a concern', do_shortcode( '[gov_quick_links]' ) );
+		$links = rest_do_request( new WP_REST_Request( 'GET', '/gov/v1/quick-links' ) )->get_data();
+		$this->assertSame( 'Report a concern', $links['links'][1]['label'] );
+		$this->assertSame( '/report-a-concern/', $links['links'][1]['url'] );
+		gov_forms_register_page_meta(); // The test framework drops registered meta between tests.
+		$page = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/pages/' . $r['ids']['report-a-concern'] ) )->get_data();
+		$this->assertSame( (string) $r['ids']['report-a-concern-form'], $page['meta']['gov_form'] );
 		// Running it again updates instead of duplicating.
 		$again = \Grepic\GovCore\DemoImport::run( $data );
 		$this->assertSame( $r['ids'], $again['ids'] );
