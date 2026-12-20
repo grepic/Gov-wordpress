@@ -90,3 +90,26 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		}
 	);
 }
+
+/** Headless frontends ask before showing "not found": GET /wp-json/gov/v1/redirect?path=/old/page.aspx */
+add_action(
+	'rest_api_init',
+	static function () {
+		register_rest_route(
+			'gov/v1',
+			'/redirect',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'args'                => array( 'path' => array( 'required' => true ) ),
+				'callback'            => static function ( WP_REST_Request $req ) {
+					$hit = Redirects::lookup( Redirects::normalize( (string) $req['path'] ) );
+					return $hit ? array(
+						'target' => $hit['target'],
+						'code'   => (int) $hit['code'],
+					) : new WP_REST_Response( array( 'target' => null ), 404 );
+				},
+			)
+		);
+	}
+);

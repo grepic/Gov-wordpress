@@ -100,6 +100,7 @@ add_action(
 						)
 					);
 					$out   = array();
+					gov_search_log( $q, (int) $query->found_posts );
 					foreach ( array_merge( gov_search_best_bets( $q ), $query->posts ) as $p ) {
 						$out[ $p->ID ] = array(
 							'id'       => $p->ID,
@@ -187,6 +188,64 @@ add_action(
 				printf( '<h2><label for="gov-bets">%s</label></h2><p id="gov-bets-help">%s</p><textarea id="gov-bets" aria-describedby="gov-bets-help" name="gov_search_best_bets" rows="8" class="large-text code">%s</textarea>', esc_html__( 'Recommended results', 'gov-search' ), esc_html__( 'One per line: search words = post IDs. Example: pay water bill = 42, 108', 'gov-search' ), esc_textarea( (string) get_option( 'gov_search_best_bets', '' ) ) );
 				submit_button();
 				echo '</form></div>';
+			}
+		);
+	}
+);
+
+/**
+ * Search log: what people search for and what finds nothing, so editors can add
+ * pages, synonyms or best bets. Only the words are kept, never who searched.
+ */
+function gov_search_log( string $query, int $results ): void {
+	$q = \Grepic\Gov\Search\Synonyms::normalize( $query );
+	if ( '' === $q || mb_strlen( $q ) > 80 ) {
+		return;
+	}
+	$log = (array) get_option( 'gov_search_log', array() );
+	$row = $log[ $q ] ?? array(
+		'n'    => 0,
+		'zero' => 0,
+	);
+	++$row['n'];
+	$row['zero'] += $results ? 0 : 1;
+	$log[ $q ]    = $row;
+	if ( count( $log ) > 500 ) {
+		uasort( $log, static fn( $a, $b ) => $b['n'] <=> $a['n'] );
+		$log = array_slice( $log, 0, 400, true );
+	}
+	update_option( 'gov_search_log', $log, false );
+}
+
+add_filter(
+	'the_posts',
+	static function ( $posts, WP_Query $q ) {
+		if ( ! is_admin() && $q->is_main_query() && $q->is_search() && 1 === (int) ( $q->get( 'paged' ) ?: 1 ) ) {
+			gov_search_log( (string) ( $q->get( 'gov_original_search' ) ?: $q->get( 's' ) ), (int) $q->found_posts );
+		}
+		return $posts;
+	},
+	10,
+	2
+);
+
+add_action(
+	'admin_menu',
+	static function () {
+		add_submenu_page(
+			'gov-site',
+			__( 'Search report', 'gov-search' ),
+			__( 'Search report', 'gov-search' ),
+			'edit_others_posts',
+			'gov-search-report',
+			static function () {
+				$log = (array) get_option( 'gov_search_log', array() );
+				uasort( $log, static fn( $a, $b ) => $b['n'] <=> $a['n'] );
+				echo '<div class="wrap"><h1>' . esc_html__( 'Search report', 'gov-search' ) . '</h1><table class="widefat striped"><thead><tr><th>' . esc_html__( 'Search', 'gov-search' ) . '</th><th>' . esc_html__( 'Times', 'gov-search' ) . '</th><th>' . esc_html__( 'Found nothing', 'gov-search' ) . '</th></tr></thead><tbody>';
+				foreach ( array_slice( $log, 0, 100, true ) as $q => $r ) {
+					echo '<tr><td>' . esc_html( (string) $q ) . '</td><td>' . (int) $r['n'] . '</td><td>' . (int) $r['zero'] . '</td></tr>';
+				}
+				echo '</tbody></table></div>';
 			}
 		);
 	}

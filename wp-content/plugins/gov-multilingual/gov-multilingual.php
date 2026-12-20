@@ -115,3 +115,50 @@ add_action(
 		echo '<div class="notice notice-info"><p>' . esc_html__( 'Gov Multilingual is ready. Install Polylang (free) or WPML to add languages; every gov content type will then be translatable.', 'gov-multilingual' ) . '</p></div>';
 	}
 );
+
+/**
+ * Machine translation for languages the site has no human translation for
+ * (Settings → General → "Translate widget languages", e.g. "es,vi,zh-CN").
+ * Google's script loads only after a visitor presses "Translate", so nothing
+ * goes to Google before they ask.
+ */
+add_action(
+	'admin_init',
+	static function () {
+		register_setting(
+			'general',
+			'gov_translate_languages',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => static fn( $v ) => implode( ',', array_filter( array_map( static fn( $c ) => preg_replace( '/[^A-Za-z-]/', '', trim( $c ) ), explode( ',', (string) $v ) ) ) ),
+			)
+		);
+		add_settings_field(
+			'gov_translate_languages',
+			__( 'Translate widget languages', 'gov-multilingual' ),
+			static function () {
+				echo '<input class="regular-text" name="gov_translate_languages" value="' . esc_attr( (string) get_option( 'gov_translate_languages', '' ) ) . '"><p class="description">' . esc_html__( 'Language codes for Google Translate, comma separated, e.g. es,vi,zh-CN. Leave empty to hide the button.', 'gov-multilingual' ) . '</p>';
+			},
+			'general'
+		);
+	}
+);
+
+function gov_multilingual_translate_button(): string {
+	$langs = (string) get_option( 'gov_translate_languages', '' );
+	if ( '' === $langs ) {
+		return '';
+	}
+	return '<div class="gov-translate"><button type="button" class="gov-translate-button" data-languages="' . esc_attr( $langs ) . '" data-page-language="' . esc_attr( substr( get_locale(), 0, 2 ) ) . '">' . esc_html__( 'Translate', 'gov-multilingual' ) . '</button><div id="gov-translate-widget"></div><p class="gov-translate-note" hidden>' . esc_html__( 'Machine translation by Google may contain errors.', 'gov-multilingual' ) . '</p></div>';
+}
+add_shortcode( 'gov_translate', 'gov_multilingual_translate_button' );
+
+add_action(
+	'wp_footer',
+	static function () {
+		if ( '' === (string) get_option( 'gov_translate_languages', '' ) ) {
+			return;
+		}
+		wp_print_inline_script_tag( "document.addEventListener('click',function(e){var b=e.target.closest('.gov-translate-button');if(!b||window.govTranslateLoaded)return;window.govTranslateLoaded=true;window.govTranslateInit=function(){new google.translate.TranslateElement({pageLanguage:b.dataset.pageLanguage,includedLanguages:b.dataset.languages},'gov-translate-widget');var n=b.parentNode.querySelector('.gov-translate-note');if(n)n.hidden=false;b.hidden=true;};var s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=govTranslateInit';document.head.appendChild(s);});" );
+	}
+);

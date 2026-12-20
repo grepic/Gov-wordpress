@@ -58,8 +58,10 @@ function gov_newsletter_settings(): array {
 	return wp_parse_args(
 		(array) get_option( 'gov_newsletter', array() ),
 		array(
-			'lists'   => "news | News and announcements\nevents | Events\nmeetings | Meeting agendas",
+			'lists'   => "news | News and announcements\nevents | Events\nmeetings | Meeting agendas\nalerts | Emergency alerts",
 			'webhook' => '',
+			'notify'  => "gov_news = news\ngov_event = events\ngov_meeting = meetings\ngov_alert = alerts",
+			'send'    => '',
 		)
 	);
 }
@@ -262,6 +264,8 @@ add_action(
 				'sanitize_callback' => static fn( $in ) => array(
 					'lists'   => sanitize_textarea_field( (string) ( $in['lists'] ?? '' ) ),
 					'webhook' => esc_url_raw( (string) ( $in['webhook'] ?? '' ), array( 'https' ) ),
+					'notify'  => sanitize_textarea_field( (string) ( $in['notify'] ?? '' ) ),
+					'send'    => empty( $in['send'] ) ? '' : '1',
 				),
 			)
 		);
@@ -307,10 +311,142 @@ add_action(
 				echo '<form method="post" action="options.php">';
 				settings_fields( 'gov_newsletter' );
 				echo '<p><label for="gov-nl-lists"><strong>' . esc_html__( 'Topics (one "key | Label" per line)', 'gov-newsletter' ) . '</strong></label><br><textarea class="large-text" rows="5" id="gov-nl-lists" name="gov_newsletter[lists]">' . esc_textarea( $s['lists'] ) . '</textarea></p>';
-				echo '<p><label for="gov-nl-webhook"><strong>' . esc_html__( 'Webhook for your mailing tool (optional, https)', 'gov-newsletter' ) . '</strong></label><br><input class="large-text" id="gov-nl-webhook" name="gov_newsletter[webhook]" value="' . esc_attr( $s['webhook'] ) . '"></p>';
+				echo '<p><label for="gov-nl-webhook"><strong>' . esc_html__( 'Webhook for your mailing tool (optional, https)', 'gov-newsletter' ) . '</strong></label><br><input class="large-text" id="gov-nl-webhook" name="gov_newsletter[webhook]" value="' . esc_attr( $s['webhook'] ) . '"><br><span class="description">' . esc_html__( 'Gets sign-ups, unsubscribes and every newly published item, so GovDelivery, Mailchimp or an SMS tool can send texts and emails.', 'gov-newsletter' ) . '</span></p>';
+				echo '<p><label for="gov-nl-notify"><strong>' . esc_html__( 'Notify me: which content goes to which topic (one "content_type = topic" per line)', 'gov-newsletter' ) . '</strong></label><br><textarea class="large-text" rows="4" id="gov-nl-notify" name="gov_newsletter[notify]">' . esc_textarea( $s['notify'] ) . '</textarea></p>';
+				echo '<p><label><input type="checkbox" name="gov_newsletter[send]" value="1" ' . checked( $s['send'], '1', false ) . '> ' . esc_html__( 'Email subscribers from this site when something is published (leave off if your mailing tool sends them)', 'gov-newsletter' ) . '</label></p>';
 				submit_button();
 				echo '</form></div>';
 			}
 		);
 	}
+);
+
+/** Headless sign-up: POST /wp-json/gov/v1/subscribe {"email","lists":[],"consent":"1"}. */
+add_action(
+	'rest_api_init',
+	static function () {
+		register_rest_route(
+			'gov/v1',
+			'/subscribe',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => '__return_true',
+				'callback'            => static function ( WP_REST_Request $req ) {
+					$key = 'gov_nl_' . md5( sanitize_text_field( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) ) );
+					$hit = (int) get_transient( $key );
+					if ( $hit >= 10 ) {
+						return new WP_REST_Response(
+							array(
+								'ok'     => false,
+								'errors' => array( 'form' => 'too_many' ),
+							),
+							429
+						);
+					}
+					set_transient( $key, $hit + 1, HOUR_IN_SECONDS );
+					$p = (array) $req->get_json_params();
+					if ( '' !== trim( (string) ( $p['website'] ?? '' ) ) ) {
+						return new WP_REST_Response(
+							array(
+								'ok'     => true,
+								'errors' => array(),
+							),
+							201
+						);
+					}
+					if ( empty( $p['consent'] ) ) {
+						return new WP_REST_Response(
+							array(
+								'ok'     => false,
+								'errors' => array( 'consent' => 'consent_required' ),
+							),
+							422
+						);
+					}
+					$err = gov_newsletter_subscribe( sanitize_email( (string) ( $p['email'] ?? '' ) ), array_map( 'sanitize_key', (array) ( $p['lists'] ?? array() ) ) );
+					return $err
+						? new WP_REST_Response(
+							array(
+								'ok'     => false,
+								'errors' => array( $err => $err ),
+							),
+							422
+						)
+						: new WP_REST_Response(
+							array(
+								'ok'     => true,
+								'errors' => array(),
+							),
+							201
+						);
+				},
+			)
+		);
+	}
+);
+
+/**
+ * "Notify me": the first time an item of a mapped type is published, tell the
+ * mailing tool (webhook) and, if switched on, email confirmed subscribers of that topic.
+ */
+add_action(
+	'transition_post_status',
+	static function ( $new_status, $old_status, WP_Post $post ) {
+		if ( 'publish' !== $new_status || 'publish' === $old_status || get_post_meta( $post->ID, '_gov_notified', true ) ) {
+			return;
+		}
+		$s      = gov_newsletter_settings();
+		$topics = Newsletter::lists( $s['lists'] );
+		$map    = Newsletter::notify_map( $s['notify'], $topics );
+		if ( ! isset( $map[ $post->post_type ] ) ) {
+			return;
+		}
+		update_post_meta( $post->ID, '_gov_notified', '1' );
+		$topic = $map[ $post->post_type ];
+		$url   = $s['webhook'];
+		if ( $url && wp_http_validate_url( $url ) ) {
+			wp_remote_post(
+				$url,
+				array(
+					'timeout'  => 5,
+					'blocking' => false,
+					'headers'  => array( 'Content-Type' => 'application/json' ),
+					'body'     => wp_json_encode(
+						array(
+							'event' => 'published',
+							'topic' => $topic,
+							'title' => get_the_title( $post ),
+							'url'   => get_permalink( $post ),
+							'text'  => wp_strip_all_tags( get_the_excerpt( $post ) ),
+						)
+					),
+				)
+			);
+		}
+		if ( '1' === $s['send'] ) {
+			wp_schedule_single_event( time() + 60, 'gov_newsletter_send', array( $post->ID, $topic ) );
+		}
+	},
+	10,
+	3
+);
+
+add_action(
+	'gov_newsletter_send',
+	static function ( $post_id, $topic ) {
+		global $wpdb;
+		$post = get_post( (int) $post_id );
+		if ( ! $post || 'publish' !== $post->post_status ) {
+			return;
+		}
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT email, lists FROM %i WHERE status = 'confirmed'", gov_newsletter_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$body = get_the_title( $post ) . "\n\n" . wp_strip_all_tags( get_the_excerpt( $post ) ) . "\n\n" . get_permalink( $post );
+		foreach ( $rows as $r ) {
+			if ( Newsletter::wants( (string) $r->lists, (string) $topic ) ) {
+				wp_mail( $r->email, '[' . get_bloginfo( 'name' ) . '] ' . get_the_title( $post ), $body . "\n\n" . __( 'Unsubscribe:', 'gov-newsletter' ) . ' ' . gov_newsletter_link( 'unsubscribe', $r->email ) );
+			}
+		}
+	},
+	10,
+	2
 );

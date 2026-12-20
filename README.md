@@ -28,21 +28,28 @@ Každá funkce je samostatný plugin a pro každou zakázku se zapne jen to, co 
 | gov-bids | Veřejné zakázky / RFP, automatické uzavření po termínu | |
 | gov-faq, gov-jobs | FAQ a volná místa se structured data | |
 | gov-maps | Mapa Leaflet + textový seznam, vložení ArcGIS | |
-| gov-forms | Přístupné formuláře místo PDF, souhrn chyb, antispam bez CAPTCHA, export CSV | |
-| gov-search | Vyhledávání přes všechny typy, synonyma, doporučené výsledky, JSON API pro chatbota, llms.txt | |
+| gov-forms | Přístupné formuláře místo PDF, souhrn chyb, antispam bez CAPTCHA, export CSV; žádosti občanů (311) posílá podle odpovědi na správný odbor, limit míst pro registrace, návrhy akcí a výpisů od veřejnosti jako koncept ke schválení, JSON API pro headless | |
+| gov-search | Vyhledávání přes všechny typy, synonyma, doporučené výsledky, JSON API pro chatbota, llms.txt, přehled hledaných a nenalezených výrazů | |
 | gov-seo | Meta, Open Graph, GovernmentOrganization schema | |
 | gov-analytics | GA4 se souhlasem (Consent Mode v2), odchozí odkazy, stahování | |
-| gov-redirects | Přesměrování ze starého webu, import CSV | |
-| gov-workflow | Role autor odboru / schvalovatel, e-mail ke schválení, revize obsahu | |
+| gov-redirects | Přesměrování ze starého webu, import CSV, API pro headless frontend | |
+| gov-workflow | Role autor odboru / schvalovatel, e-mail ke schválení, revize obsahu, automatické stažení obsahu k datu | |
 | gov-portal | Obsah jen pro členy (portál rady, partneři) | |
 | gov-tourism | Turistika: místa, itineráře, obce | |
 | gov-econdev | Ekonomický rozvoj: volné pozemky a budovy, site selector, pobídky | |
-| gov-newsletter | Odběr novinek s tématy, potvrzením e-mailem, odhlášením jedním klikem, exportem CSV a webhookem do GovDelivery/Mailchimpu | |
-| gov-multilingual | Překlady všech typů obsahu přes Polylang nebo WPML, přepínač jazyků | |
+| gov-newsletter | Odběr novinek s tématy, potvrzením e-mailem, odhlášením jedním klikem, exportem CSV a webhookem do GovDelivery/Mailchimpu; „Notify me“: po zveřejnění novinky, akce, zasedání nebo výstrahy pošle e-mail odběratelům tématu nebo předá zprávu nástroji pro SMS | |
+| gov-multilingual | Překlady všech typů obsahu přes Polylang nebo WPML, přepínač jazyků, tlačítko Google Translate pro další jazyky (načte se až po kliknutí) | |
 | gov-sso | Přihlášení zaměstnanců přes OpenID Connect (Entra ID, Okta, Google, Keycloak), PKCE, povolené domény, mapování skupin na role | |
 | gov-portfolio | Firemní weby: projekty a případové studie | |
 | gov-testimonials | Reference klientů, zobrazí se jen se souhlasem dané osoby | |
 | gov-pricing | Ceník a tarify, doporučený tarif | |
+| gov-facilities | Zařízení k pronájmu (altány, sály, hřiště): kapacita, vybavení, sazby, přístupnost, rezervační formulář nebo odkaz na rezervační systém | |
+| gov-programs | Kurzy, tábory a programy: termíny, věk, cena, registrace s limitem míst | |
+| gov-boards | Komise a výbory: členové, termíny zasedání, volná místa, přihláška, propojení se zasedáními | |
+| gov-donations | Sbírky a dary pro neziskovky: cíl, vybraná částka, odkaz na Classy/Givebutter/PayPal | |
+| gov-timeline | Historie a milníky jako přístupná časová osa | |
+| gov-slides | Bannery na úvodní stránce, přístupný slideshow bez samovolného pohybu | |
+| gov-social | Odkazy na sociální sítě a sdílení stránky bez sledovacích skriptů | |
 
 Seznam funkcí vychází z četnosti požadavků v aktuálních amerických zakázkách na weby měst a institucí.
 

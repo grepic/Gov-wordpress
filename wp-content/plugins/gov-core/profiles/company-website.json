@@ -19,7 +19,10 @@
     "gov-multilingual",
     "gov-portfolio",
     "gov-testimonials",
-    "gov-pricing"
+    "gov-pricing",
+    "gov-social",
+    "gov-slides",
+    "gov-timeline"
   ],
   "notes": "Services, team, careers, projects, testimonials, price list, contact forms, newsletter, several languages."
 }

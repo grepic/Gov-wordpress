@@ -25,3 +25,18 @@ Text Domain: gov-base
 .gov-meetings { width: 100%; border-collapse: collapse; }
 .gov-meetings th, .gov-meetings td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--wp--preset--color--border); }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--wp--preset--color--focus); outline-offset: 2px; }
+
+/* Share links, social profiles, translate button, slides, timeline, campaigns. */
+.gov-share ul, .gov-social ul, .gov-languages ul { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; padding: 0; margin: 0; }
+.gov-share { margin-top: 2rem; border-top: 1px solid var(--wp--preset--color--border); padding-top: 1rem; }
+.gov-share-title { font-size: 1rem; margin: 0 0 .5rem; }
+.gov-share a, .gov-social a { display: inline-block; min-height: 44px; line-height: 44px; }
+.gov-footer-extras { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: 1.5rem 0; }
+.gov-translate-button, .gov-slides button { font: inherit; min-height: 44px; padding: .5rem 1rem; cursor: pointer; }
+.gov-slides ul { list-style: none; margin: 0; padding: 0; }
+.gov-slides:not(.is-enhanced) .gov-slides-controls { display: none; }
+.gov-slide img { width: 100%; height: auto; }
+.gov-timeline { list-style: none; padding: 0; border-left: 3px solid var(--wp--preset--color--border); }
+.gov-timeline li { padding: 0 0 1.5rem 1.25rem; }
+.gov-timeline-date { margin: 0; color: var(--wp--preset--color--muted); }
+progress { width: 100%; max-width: 30rem; height: 1rem; }

@@ -146,3 +146,81 @@ add_action(
 		);
 	}
 );
+
+/**
+ * Expiry: any page or item can be given an "Unpublish on" date (job closing,
+ * temporary notice). An hourly check moves expired items back to draft.
+ */
+add_action(
+	'add_meta_boxes',
+	static function ( $post_type ) {
+		if ( ! is_post_type_viewable( $post_type ) ) {
+			return;
+		}
+		add_meta_box(
+			'gov-expires',
+			__( 'Unpublish on', 'gov-workflow' ),
+			static function ( WP_Post $p ) {
+				wp_nonce_field( 'gov_expires', '_gov_expires_nonce' );
+				echo '<label class="screen-reader-text" for="gov-expires-on">' . esc_html__( 'Unpublish on', 'gov-workflow' ) . '</label><input type="date" id="gov-expires-on" name="gov_expires_on" value="' . esc_attr( (string) get_post_meta( $p->ID, 'gov_expires_on', true ) ) . '"><p class="description">' . esc_html__( 'The page goes back to draft on this day. Leave empty to keep it.', 'gov-workflow' ) . '</p>';
+			},
+			$post_type,
+			'side'
+		);
+	}
+);
+
+add_action(
+	'save_post',
+	static function ( $id ) {
+		if ( ! isset( $_POST['_gov_expires_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_gov_expires_nonce'] ) ), 'gov_expires' ) || ! current_user_can( 'edit_post', $id ) ) {
+			return;
+		}
+		$d = sanitize_text_field( wp_unslash( $_POST['gov_expires_on'] ?? '' ) );
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ) {
+			update_post_meta( $id, 'gov_expires_on', $d );
+		} else {
+			delete_post_meta( $id, 'gov_expires_on' );
+		}
+	}
+);
+
+add_action(
+	'init',
+	static function () {
+		if ( ! wp_next_scheduled( 'gov_workflow_expire' ) ) {
+			wp_schedule_event( time(), 'hourly', 'gov_workflow_expire' );
+		}
+	}
+);
+
+/** Moves items whose "Unpublish on" day has come back to draft. */
+function gov_workflow_expire( ?string $today = null ): int {
+	$today = $today ?? current_time( 'Y-m-d' );
+	$ids   = get_posts(
+		array(
+			'post_type'   => 'any',
+			'post_status' => 'publish',
+			'numberposts' => 200,
+			'fields'      => 'ids',
+			'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				array(
+					'key'     => 'gov_expires_on',
+					'value'   => $today,
+					'compare' => '<=',
+					'type'    => 'DATE',
+				),
+			),
+		)
+	);
+	foreach ( $ids as $id ) {
+		wp_update_post(
+			array(
+				'ID'          => $id,
+				'post_status' => 'draft',
+			)
+		);
+	}
+	return count( $ids );
+}
+add_action( 'gov_workflow_expire', 'gov_workflow_expire' );

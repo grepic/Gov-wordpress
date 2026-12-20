@@ -14,7 +14,13 @@
     "gov-seo",
     "gov-analytics",
     "gov-redirects",
-    "gov-search"
+    "gov-search",
+    "gov-donations",
+    "gov-timeline",
+    "gov-facilities",
+    "gov-boards",
+    "gov-social",
+    "gov-slides"
   ],
   "notes": "Board portal, meeting minutes and agendas, procurement page, tenant/partner directory, inquiry forms, events."
 }

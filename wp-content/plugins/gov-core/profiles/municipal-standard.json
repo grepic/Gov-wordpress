@@ -18,7 +18,15 @@
     "gov-analytics",
     "gov-redirects",
     "gov-newsletter",
-    "gov-multilingual"
+    "gov-multilingual",
+    "gov-facilities",
+    "gov-programs",
+    "gov-boards",
+    "gov-social",
+    "gov-slides",
+    "gov-jobs",
+    "gov-bids",
+    "gov-faq"
   ],
   "notes": "City/county site: news, events, departments & services, meetings, documents, alerts, forms, maps, workflow."
 }

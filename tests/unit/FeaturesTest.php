@@ -6,6 +6,7 @@ use Grepic\Gov\Redirects\Redirects;
 use Grepic\Gov\Forms\Spec;
 use Grepic\Gov\Sso\Oidc;
 use Grepic\Gov\Newsletter\Newsletter;
+use Grepic\Gov\Social\Share;
 use PHPUnit\Framework\TestCase;
 
 final class FeaturesTest extends TestCase {
@@ -116,5 +117,34 @@ final class FeaturesTest extends TestCase {
 		$this->assertTrue( Newsletter::verify( 'confirm', 'a@b.gov', $t, 'secret' ) );
 		$this->assertFalse( Newsletter::verify( 'unsubscribe', 'a@b.gov', $t, 'secret' ) );
 		$this->assertFalse( Newsletter::verify( 'confirm', 'a@b.gov', '', 'secret' ) );
+	}
+
+	public function test_form_routing_and_drafts(): void {
+		$routing = "Pothole = streets@city.gov, roads@city.gov\nStreetlight = lights@city.gov\nbad line\nGraffiti = not-an-email";
+		$this->assertSame( array( 'streets@city.gov', 'roads@city.gov' ), Spec::route( $routing, array( 'type' => 'Pothole' ), 'clerk@city.gov' ) );
+		$this->assertSame( array( 'lights@city.gov' ), Spec::route( $routing, array( 'type' => 'streetlight' ), 'clerk@city.gov' ) );
+		$this->assertSame( array( 'clerk@city.gov' ), Spec::route( $routing, array( 'type' => 'Graffiti' ), 'clerk@city.gov' ) );
+		$this->assertSame( array(), Spec::route( '', array(), '' ) );
+		$fields = Spec::parse( "text | Title | required\ndate | Start\ntext | Location\ntextarea | Description\nemail | Your email" );
+		$draft  = Spec::draft( $fields, array( 'title' => 'Fall fair', 'start' => '2027-10-01', 'location' => 'Park', 'description' => 'Rides', 'your_email' => 'a@b.c' ), array( 'start', 'end', 'location' ) );
+		$this->assertSame( 'Fall fair', $draft['title'] );
+		$this->assertSame( 'Rides', $draft['body'] );
+		$this->assertSame( array( 'start' => '2027-10-01', 'location' => 'Park' ), $draft['fields'] );
+		$this->assertSame( 'Only text', Spec::draft( Spec::parse( 'text | Business name' ), array( 'business_name' => 'Only text' ), array() )['title'] );
+	}
+
+	public function test_notify_map(): void {
+		$topics = Newsletter::lists( "news | News\nalerts | Alerts" );
+		$this->assertSame( array( 'gov_news' => 'news', 'gov_alert' => 'alerts' ), Newsletter::notify_map( "gov_news = news\ngov_alert = alerts\ngov_event = events\nBad Type = news", $topics ) );
+		$this->assertTrue( Newsletter::wants( 'news, alerts', 'alerts' ) );
+		$this->assertFalse( Newsletter::wants( 'newsletter', 'news' ) );
+	}
+
+	public function test_share_links(): void {
+		$links = Share::links( 'https://city.gov/a?b=1', 'Trash & recycling' );
+		$this->assertSame( 'mailto:?subject=Trash%20%26%20recycling&body=https%3A%2F%2Fcity.gov%2Fa%3Fb%3D1', $links[0]['url'] );
+		$this->assertCount( 5, $links );
+		$p = Share::profiles( "https://www.facebook.com/city\nhttp://insecure.example\njavascript:alert(1)\nhttps://nextdoor.com/agency/city" );
+		$this->assertSame( array( 'Facebook', 'Nextdoor' ), array_column( $p, 'name' ) );
 	}
 }

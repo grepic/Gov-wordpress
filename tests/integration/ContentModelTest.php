@@ -145,4 +145,78 @@ final class ContentModelTest extends WP_UnitTestCase {
 		$plan = Profiles::plan( Profiles::all()['full'], Features::all() );
 		$this->assertSame( array(), $plan['disable'] );
 	}
+
+	public function test_new_city_types_exist(): void {
+		foreach ( array( 'gov_facility', 'gov_program', 'gov_board', 'gov_campaign', 'gov_milestone', 'gov_slide' ) as $type ) {
+			$this->assertTrue( post_type_exists( $type ), $type );
+		}
+		$this->assertTrue( taxonomy_exists( 'gov_facility_type' ) );
+	}
+
+	private function form( string $spec, array $meta = array() ): int {
+		$id = self::factory()->post->create( array( 'post_type' => 'gov_form', 'post_status' => 'publish' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		update_post_meta( $id, 'gov_spec', $spec );
+		foreach ( $meta as $k => $v ) {
+			update_post_meta( $id, 'gov_' . $k, $v );
+		}
+		return $id;
+	}
+
+	public function test_service_requests_go_to_the_right_department(): void {
+		reset_phpmailer_instance();
+		$id = $this->form( "select | Request type | required | Pothole, Streetlight\ntextarea | Details", array( 'recipients' => 'clerk@city.gov', 'routing' => 'Streetlight = lights@city.gov' ) );
+		$r  = gov_forms_process( $id, array( 'request_type' => 'Streetlight', 'details' => 'Out on 5th' ) );
+		$this->assertTrue( $r['ok'] );
+		$this->assertSame( 'lights@city.gov', tests_retrieve_phpmailer_instance()->get_recipient( 'to' )->address );
+	}
+
+	public function test_limited_registration_closes_when_full(): void {
+		$id = $this->form( 'text | Name | required', array( 'limit' => '1', 'full' => 'Class is full.' ) );
+		$this->assertTrue( gov_forms_process( $id, array( 'name' => 'Ana' ) )['ok'] );
+		$this->assertTrue( gov_forms_is_full( $id ) );
+		$second = gov_forms_process( $id, array( 'name' => 'Ben' ) );
+		$this->assertFalse( $second['ok'] );
+		$this->assertSame( 'Class is full.', $second['errors']['form'] );
+	}
+
+	public function test_public_event_suggestion_becomes_pending_event(): void {
+		$id = $this->form( "text | Title | required\ntext | Start\ntext | Location", array( 'creates' => 'gov_event' ) );
+		$this->assertTrue( gov_forms_process( $id, array( 'title' => 'Block party', 'start' => '2027-06-01T17:00', 'location' => 'Elm St' ) )['ok'] );
+		$events = get_posts( array( 'post_type' => 'gov_event', 'post_status' => 'pending', 'title' => 'Block party' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		$this->assertCount( 1, $events );
+		$this->assertSame( 'Elm St', get_post_meta( $events[0]->ID, 'gov_location', true ) );
+	}
+
+	public function test_forms_rest_api(): void {
+		$id  = $this->form( 'email | Email | required' );
+		$get = rest_do_request( new WP_REST_Request( 'GET', '/gov/v1/forms/' . $id ) );
+		$this->assertSame( 'email', $get->get_data()['fields'][0]['type'] );
+		$post = new WP_REST_Request( 'POST', '/gov/v1/forms/' . $id );
+		$post->set_header( 'Content-Type', 'application/json' );
+		$post->set_body( wp_json_encode( array( 'values' => array( 'email' => 'bad' ) ) ) );
+		$this->assertSame( 422, rest_do_request( $post )->get_status() );
+	}
+
+	public function test_expired_content_goes_back_to_draft(): void {
+		$id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		update_post_meta( $id, 'gov_expires_on', '2020-01-01' );
+		$this->assertGreaterThanOrEqual( 1, gov_workflow_expire( '2026-12-20' ) );
+		$this->assertSame( 'draft', get_post_status( $id ) );
+	}
+
+	public function test_redirect_api_and_search_log(): void {
+		Redirects::add( '/Departments/Parks.aspx', '/departments/parks/', 301 );
+		$req = new WP_REST_Request( 'GET', '/gov/v1/redirect' );
+		$req->set_param( 'path', '/departments/parks.aspx' );
+		$this->assertSame( '/departments/parks/', rest_do_request( $req )->get_data()['target'] );
+		gov_search_log( 'Trash Pickup', 0 );
+		$this->assertSame( 1, get_option( 'gov_search_log' )['trash pickup']['zero'] );
+	}
+
+	public function test_publish_notifies_mailing_tool(): void {
+		update_option( 'gov_newsletter', array( 'send' => '1' ) );
+		$id = self::factory()->post->create( array( 'post_type' => 'gov_news', 'post_status' => 'publish' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing
+		$this->assertSame( '1', get_post_meta( $id, '_gov_notified', true ) );
+		$this->assertNotFalse( wp_next_scheduled( 'gov_newsletter_send', array( $id, 'news' ) ) );
+	}
 }

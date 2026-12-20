@@ -13,7 +13,9 @@
     "gov-seo",
     "gov-analytics",
     "gov-redirects",
-    "gov-workflow"
+    "gov-workflow",
+    "gov-social",
+    "gov-slides"
   ],
   "notes": "Places to go, itineraries, towns, events with map, story content, partner logins, referral tracking."
 }

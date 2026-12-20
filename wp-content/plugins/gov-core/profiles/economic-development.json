@@ -13,7 +13,9 @@
     "gov-seo",
     "gov-analytics",
     "gov-redirects",
-    "gov-search"
+    "gov-search",
+    "gov-social",
+    "gov-slides"
   ],
   "notes": "Site selector for available sites and buildings, incentives, map, news and events."
 }

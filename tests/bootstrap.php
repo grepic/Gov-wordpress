@@ -23,6 +23,7 @@ if ( ! $integration ) {
 	require_once $p . '/gov-forms/includes/Spec.php';
 	require_once $p . '/gov-sso/includes/Oidc.php';
 	require_once $p . '/gov-newsletter/includes/Newsletter.php';
+	require_once $p . '/gov-social/includes/Share.php';
 	return;
 }
 
