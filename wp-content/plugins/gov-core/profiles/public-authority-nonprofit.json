@@ -1,0 +1,20 @@
+{
+  "id": "public-authority-nonprofit",
+  "name": "Public authority / community nonprofit",
+  "source": "Feature frequency across recent US public-sector website RFPs",
+  "features": [
+    "gov-news",
+    "gov-events",
+    "gov-directory",
+    "gov-documents",
+    "gov-meetings",
+    "gov-bids",
+    "gov-forms",
+    "gov-portal",
+    "gov-seo",
+    "gov-analytics",
+    "gov-redirects",
+    "gov-search"
+  ],
+  "notes": "Board portal, meeting minutes and agendas, procurement page, tenant/partner directory, inquiry forms, events."
+}

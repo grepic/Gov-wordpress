@@ -1,0 +1,107 @@
+<?php
+/**
+ * Plugin Name:       Gov Maps & GIS
+ * Description:       Locations with an accessible Leaflet/OpenStreetMap map (with a text list fallback) for any content type with coordinates, plus a titled embed for existing ArcGIS/GIS apps.
+ * Version:           0.1.0
+ * Requires at least: 6.5
+ * Requires PHP:      8.1
+ * Requires Plugins:  gov-core
+ * Author:            Grepic Corporation
+ * License:           GPL-2.0-or-later
+ * Text Domain:       gov-maps
+ * Gov Group:         Engagement
+ *
+ * @package Grepic\Gov
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action(
+	'gov_core_init',
+	static function ( \Grepic\GovCore\Registry $r ) {
+		$r->content_type(
+			'gov_location',
+			array(
+				'label'    => __( 'Locations', 'gov-maps' ),
+				'singular' => __( 'Location', 'gov-maps' ),
+				'slug'     => 'locations',
+				'icon'     => 'dashicons-location',
+				'fields'   => array(
+					'address' => array( 'type' => 'textarea', 'label' => __( 'Address', 'gov-maps' ) ),
+					'lat'     => array( 'type' => 'number', 'label' => __( 'Latitude', 'gov-maps' ), 'required' => true, 'hidden' => true ),
+					'lng'     => array( 'type' => 'number', 'label' => __( 'Longitude', 'gov-maps' ), 'required' => true, 'hidden' => true ),
+					'phone'   => array( 'type' => 'tel', 'label' => __( 'Phone', 'gov-maps' ) ),
+					'hours'   => array( 'type' => 'textarea', 'label' => __( 'Hours', 'gov-maps' ) ),
+				),
+			)
+		);
+		$r->taxonomy( 'gov_location_type', array( 'gov_location' ), array( 'label' => __( 'Location types', 'gov-maps' ), 'slug' => 'location-type', 'terms' => array( 'Parks', 'Facilities', 'Libraries', 'Public safety', 'Schools' ) ) );
+	}
+);
+
+/**
+ * [gov_map type="parks" post_type="gov_location" height="420"]
+ * Interactive Leaflet/OpenStreetMap map with a plain list of the same places
+ * underneath, so keyboard and screen reader users get the same information.
+ * Works for any content type with lat/lng fields (locations, listings, sites).
+ */
+add_shortcode(
+	'gov_map',
+	static function ( $atts ) {
+		$a    = shortcode_atts( array( 'type' => '', 'post_type' => 'gov_location', 'height' => '420' ), $atts, 'gov_map' );
+		$args = array( 'post_type' => sanitize_key( $a['post_type'] ), 'numberposts' => 500 );
+		if ( $a['type'] && 'gov_location' === $args['post_type'] ) {
+			$args['tax_query'] = array( array( 'taxonomy' => 'gov_location_type', 'field' => 'slug', 'terms' => sanitize_title( $a['type'] ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		}
+		$points = array();
+		$list   = '';
+		foreach ( get_posts( $args ) as $p ) {
+			$lat = \Grepic\GovCore\Registry::get( $p->ID, 'lat' );
+			$lng = \Grepic\GovCore\Registry::get( $p->ID, 'lng' );
+			if ( ! is_numeric( $lat ) || ! is_numeric( $lng ) ) {
+				continue;
+			}
+			$points[] = array( 'lat' => (float) $lat, 'lng' => (float) $lng, 'title' => get_the_title( $p ), 'url' => get_permalink( $p ) );
+			$list    .= sprintf( '<li><a href="%s">%s</a>%s</li>', esc_url( get_permalink( $p ) ), esc_html( get_the_title( $p ) ), \Grepic\GovCore\Registry::get( $p->ID, 'address' ) ? ' – ' . esc_html( \Grepic\GovCore\Registry::get( $p->ID, 'address' ) ) : '' );
+		}
+		if ( ! $points ) {
+			return '';
+		}
+		$id = 'gov-map-' . wp_unique_id();
+		wp_enqueue_style( 'leaflet', apply_filters( 'gov_maps_leaflet_css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css' ), array(), '1.9.4' );
+		wp_enqueue_script( 'leaflet', apply_filters( 'gov_maps_leaflet_js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' ), array(), '1.9.4', true );
+		wp_add_inline_script(
+			'leaflet',
+			sprintf(
+				'(function(){var el=document.getElementById(%1$s);if(!el||!window.L)return;var pts=%2$s;var m=L.map(el,{scrollWheelZoom:false});L.tileLayer(%3$s,{attribution:"&copy; OpenStreetMap contributors"}).addTo(m);var b=[];pts.forEach(function(p){var mk=L.marker([p.lat,p.lng],{title:p.title,alt:p.title}).addTo(m);var a=document.createElement("a");a.href=p.url;a.textContent=p.title;mk.bindPopup(a);b.push([p.lat,p.lng]);});m.fitBounds(b,{maxZoom:15,padding:[20,20]});})();',
+				wp_json_encode( $id ),
+				wp_json_encode( $points ),
+				wp_json_encode( apply_filters( 'gov_maps_tiles', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' ) )
+			)
+		);
+		return sprintf(
+			'<figure class="gov-map"><div id="%1$s" style="height:%2$dpx" role="img" aria-label="%3$s"></div><figcaption><details><summary>%4$s</summary><ul>%5$s</ul></details></figcaption></figure>',
+			esc_attr( $id ),
+			(int) $a['height'],
+			/* translators: %d: number of places. */
+			esc_attr( sprintf( _n( 'Map showing %d place. The same places are listed below the map.', 'Map showing %d places. The same places are listed below the map.', count( $points ), 'gov-maps' ), count( $points ) ) ),
+			esc_html__( 'List of places on this map', 'gov-maps' ),
+			$list
+		);
+	}
+);
+
+/**
+ * [gov_arcgis url="https://…/apps/webappviewer/index.html?id=…" title="Zoning map"]
+ * Embeds an existing GIS app (Esri ArcGIS, etc.) with a required accessible title.
+ */
+add_shortcode(
+	'gov_arcgis',
+	static function ( $atts ) {
+		$a = shortcode_atts( array( 'url' => '', 'title' => '', 'height' => '600' ), $atts, 'gov_arcgis' );
+		if ( ! wp_http_validate_url( $a['url'] ) || '' === trim( $a['title'] ) ) {
+			return current_user_can( 'edit_posts' ) ? '<p>' . esc_html__( 'gov_arcgis needs a valid url and a title.', 'gov-maps' ) . '</p>' : '';
+		}
+		return sprintf( '<iframe src="%s" title="%s" style="width:100%%;height:%dpx;border:0" loading="lazy" allowfullscreen></iframe><p><a href="%1$s">%4$s</a></p>', esc_url( $a['url'] ), esc_attr( $a['title'] ), (int) $a['height'], esc_html__( 'Open the map in full screen', 'gov-maps' ) );
+	}
+);

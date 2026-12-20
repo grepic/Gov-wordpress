@@ -1,0 +1,167 @@
+<?php
+/**
+ * Plugin Name:       Gov Events
+ * Description:       Events calendar: upcoming/past listing, iCalendar feeds, Event structured data and accessibility information.
+ * Version:           0.1.0
+ * Requires at least: 6.5
+ * Requires PHP:      8.1
+ * Requires Plugins:  gov-core
+ * Author:            Grepic Corporation
+ * License:           GPL-2.0-or-later
+ * Text Domain:       gov-events
+ * Gov Group:         Content
+ *
+ * @package Grepic\Gov
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/includes/Ical.php';
+
+add_action(
+	'gov_core_init',
+	static function ( \Grepic\GovCore\Registry $r ) {
+		$r->content_type(
+			'gov_event',
+			array(
+				'label'    => __( 'Events', 'gov-events' ),
+				'singular' => __( 'Event', 'gov-events' ),
+				'slug'     => 'events',
+				'icon'     => 'dashicons-calendar-alt',
+				'fields'   => array(
+					'start'            => array( 'type' => 'datetime', 'label' => __( 'Starts', 'gov-events' ), 'required' => true ),
+					'end'              => array( 'type' => 'datetime', 'label' => __( 'Ends', 'gov-events' ) ),
+					'location'         => array( 'label' => __( 'Location', 'gov-events' ) ),
+					'address'          => array( 'type' => 'textarea', 'label' => __( 'Address', 'gov-events' ) ),
+					'online_url'       => array( 'type' => 'url', 'label' => __( 'Online link', 'gov-events' ) ),
+					'registration_url' => array( 'type' => 'url', 'label' => __( 'Registration', 'gov-events' ), 'link_text' => __( 'Register', 'gov-events' ) ),
+					'cost'             => array( 'label' => __( 'Cost', 'gov-events' ), 'help' => __( 'Leave empty for free events.', 'gov-events' ) ),
+					'organizer'        => array( 'label' => __( 'Organizer', 'gov-events' ) ),
+					'accessibility'    => array( 'type' => 'textarea', 'label' => __( 'Accessibility information', 'gov-events' ), 'help' => __( 'Step-free access, interpreters, how to request accommodations.', 'gov-events' ) ),
+				),
+				'schema'   => 'gov_events_schema',
+			)
+		);
+		$r->taxonomy(
+			'gov_event_type',
+			array( 'gov_event' ),
+			array(
+				'label' => __( 'Event types', 'gov-events' ),
+				'slug'  => 'event-type',
+				'terms' => array( 'Community', 'Arts & culture', 'Parks & recreation', 'Public meeting', 'Workshop' ),
+			)
+		);
+	}
+);
+
+function gov_events_schema( WP_Post $p ): array {
+	$start  = \Grepic\GovCore\Registry::get( $p->ID, 'start' );
+	$online = \Grepic\GovCore\Registry::get( $p->ID, 'online_url' );
+	$place  = \Grepic\GovCore\Registry::get( $p->ID, 'location' );
+	return array_filter(
+		array(
+			'@type'               => 'Event',
+			'name'                => get_the_title( $p ),
+			'startDate'           => \Grepic\GovCore\JsonLd::iso( $start ),
+			'endDate'             => \Grepic\GovCore\JsonLd::iso( \Grepic\GovCore\Registry::get( $p->ID, 'end' ) ),
+			'url'                 => get_permalink( $p ),
+			'eventAttendanceMode' => $online && $place ? 'https://schema.org/MixedEventAttendanceMode' : ( $online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode' ),
+			'location'            => $place ? array(
+				'@type'   => 'Place',
+				'name'    => $place,
+				'address' => \Grepic\GovCore\Registry::get( $p->ID, 'address' ),
+			) : ( $online ? array(
+				'@type' => 'VirtualLocation',
+				'url'   => $online,
+			) : null ),
+			'organizer'           => array(
+				'@type' => 'Organization',
+				'name'  => \Grepic\GovCore\Registry::get( $p->ID, 'organizer' ) ?: get_bloginfo( 'name' ),
+			),
+			'description'         => wp_strip_all_tags( get_the_excerpt( $p ) ),
+		)
+	);
+}
+
+/** Archive lists upcoming events in date order; ?past=1 shows past events, newest first. */
+add_action(
+	'pre_get_posts',
+	static function ( WP_Query $q ) {
+		if ( is_admin() || ! $q->is_main_query() || ! ( $q->is_post_type_archive( 'gov_event' ) || $q->is_tax( 'gov_event_type' ) ) ) {
+			return;
+		}
+		$now  = current_time( 'Y-m-d\TH:i' );
+		$past = ! empty( $_GET['past'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		$q->set( 'meta_key', 'gov_start' );
+		$q->set( 'orderby', 'meta_value' );
+		$q->set( 'order', $past ? 'DESC' : 'ASC' );
+		$q->set(
+			'meta_query',
+			$past
+				? array( array( 'key' => 'gov_start', 'value' => $now, 'compare' => '<' ) )
+				: array(
+					'relation' => 'OR',
+					array( 'key' => 'gov_start', 'value' => $now, 'compare' => '>=' ),
+					array( 'key' => 'gov_end', 'value' => $now, 'compare' => '>=' ),
+				)
+		);
+	}
+);
+
+/** iCalendar feed: /events/?ical=1 (all upcoming) or /events/my-event/?ical=1. */
+add_action(
+	'template_redirect',
+	static function () {
+		if ( empty( $_GET['ical'] ) || ! ( is_post_type_archive( 'gov_event' ) || is_singular( 'gov_event' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+		$posts = is_singular() ? array( get_post() ) : get_posts(
+			array(
+				'post_type'   => 'gov_event',
+				'numberposts' => 200,
+				'meta_key'    => 'gov_start', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'orderby'     => 'meta_value',
+				'order'       => 'ASC',
+				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					array(
+						'key'     => 'gov_start',
+						'value'   => current_time( 'Y-m-d\TH:i' ),
+						'compare' => '>=',
+					),
+				),
+			)
+		);
+		$events = array();
+		foreach ( $posts as $p ) {
+			$events[] = array(
+				'uid'         => $p->ID . '@' . wp_parse_url( home_url(), PHP_URL_HOST ),
+				'title'       => get_the_title( $p ),
+				'start'       => \Grepic\GovCore\Registry::get( $p->ID, 'start' ),
+				'end'         => \Grepic\GovCore\Registry::get( $p->ID, 'end' ),
+				'location'    => trim( \Grepic\GovCore\Registry::get( $p->ID, 'location' ) . ' ' . \Grepic\GovCore\Registry::get( $p->ID, 'address' ) ),
+				'url'         => get_permalink( $p ),
+				'description' => wp_strip_all_tags( get_the_excerpt( $p ) ),
+				'modified'    => get_post_modified_time( 'U', true, $p ),
+			);
+		}
+		header( 'Content-Type: text/calendar; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="events.ics"' );
+		echo \Grepic\Gov\Events\Ical::build( $events, get_bloginfo( 'name' ), wp_timezone_string() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- text/calendar.
+		exit;
+	}
+);
+
+add_filter(
+	'manage_gov_event_posts_columns',
+	static fn( $c ) => array_slice( $c, 0, 2, true ) + array( 'gov_start' => __( 'Starts', 'gov-events' ) ) + $c
+);
+add_action(
+	'manage_gov_event_posts_custom_column',
+	static function ( $col, $id ) {
+		if ( 'gov_start' === $col ) {
+			echo esc_html( str_replace( 'T', ' ', \Grepic\GovCore\Registry::get( $id, 'start' ) ) );
+		}
+	},
+	10,
+	2
+);

@@ -1,0 +1,19 @@
+{
+  "id": "economic-development",
+  "name": "Economic development website",
+  "source": "Feature frequency across recent US public-sector website RFPs",
+  "features": [
+    "gov-econdev",
+    "gov-maps",
+    "gov-news",
+    "gov-events",
+    "gov-documents",
+    "gov-directory",
+    "gov-forms",
+    "gov-seo",
+    "gov-analytics",
+    "gov-redirects",
+    "gov-search"
+  ],
+  "notes": "Site selector for available sites and buildings, incentives, map, news and events."
+}

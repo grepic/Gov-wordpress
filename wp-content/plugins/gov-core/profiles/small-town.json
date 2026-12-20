@@ -1,0 +1,19 @@
+{
+  "id": "small-town",
+  "name": "Small town website",
+  "source": "Feature frequency across recent US public-sector website RFPs",
+  "features": [
+    "gov-news",
+    "gov-events",
+    "gov-departments",
+    "gov-directory",
+    "gov-documents",
+    "gov-meetings",
+    "gov-alerts",
+    "gov-forms",
+    "gov-search",
+    "gov-seo",
+    "gov-redirects"
+  ],
+  "notes": "Lean set for small towns: news, events, departments, meetings, documents, alerts, forms."
+}

@@ -1,0 +1,79 @@
+<?php
+use Grepic\Gov\Accessibility\Checker;
+use Grepic\Gov\Events\Ical;
+use Grepic\Gov\Search\Synonyms;
+use Grepic\Gov\Redirects\Redirects;
+use Grepic\Gov\Forms\Spec;
+use PHPUnit\Framework\TestCase;
+
+final class FeaturesTest extends TestCase {
+
+	private function codes( string $html ): array {
+		return array_column( Checker::check( $html ), 'code' );
+	}
+
+	public function test_checker_finds_common_failures(): void {
+		$this->assertContains( 'img-alt-missing', $this->codes( '<p><img src="/a/b.jpg"></p>' ) );
+		$this->assertNotContains( 'img-alt-missing', $this->codes( '<img src="x.jpg" alt="">' ) );
+		$this->assertContains( 'link-empty', $this->codes( '<a href="/x"></a>' ) );
+		$this->assertNotContains( 'link-empty', $this->codes( '<a href="/x"><img src="i.png" alt="Home"></a>' ) );
+		$this->assertContains( 'link-generic', $this->codes( '<a href="/x">Click here</a>' ) );
+		$this->assertContains( 'link-new-window', $this->codes( '<a href="/x" target="_blank">Budget</a>' ) );
+		$this->assertNotContains( 'link-new-window', $this->codes( '<a href="/x" target="_blank">Budget (opens in a new tab)</a>' ) );
+		$this->assertContains( 'link-document-format', $this->codes( '<a href="/budget.pdf">Budget 2027</a>' ) );
+		$this->assertNotContains( 'link-document-format', $this->codes( '<a href="/budget.pdf">Budget 2027 (PDF)</a>' ) );
+		$this->assertContains( 'heading-skip', $this->codes( '<h2>A</h2><h4>B</h4>' ) );
+		$this->assertContains( 'heading-h1', $this->codes( '<h1>Title again</h1>' ) );
+		$this->assertContains( 'table-no-headers', $this->codes( '<table><tr><td>1</td></tr></table>' ) );
+		$this->assertContains( 'iframe-title', $this->codes( '<iframe src="https://youtube.com/embed/x"></iframe>' ) );
+		$this->assertSame( array(), Checker::check( '<h2>Parks</h2><p>Open <a href="/parks">all parks</a>.</p><h3>Hours</h3>' ) );
+	}
+
+	public function test_ical(): void {
+		$ics = Ical::build(
+			array(
+				array( 'uid' => '1@city', 'title' => 'Council, budget; hearing', 'start' => '2027-01-06T13:00', 'end' => '2027-01-06T15:00', 'location' => 'City Hall', 'url' => 'https://city.gov/e', 'description' => str_repeat( 'Long text ', 20 ), 'modified' => 0 ),
+				array( 'uid' => '2@city', 'title' => 'Bad', 'start' => 'nope' ),
+			),
+			'City',
+			'America/Chicago'
+		);
+		$this->assertStringContainsString( "DTSTART;TZID=America/Chicago:20270106T130000\r\n", $ics );
+		$this->assertStringContainsString( 'SUMMARY:Council\, budget\; hearing', $ics );
+		$this->assertSame( 1, substr_count( $ics, 'BEGIN:VEVENT' ) );
+		foreach ( explode( "\r\n", $ics ) as $line ) {
+			$this->assertLessThanOrEqual( 75, strlen( $line ) );
+		}
+	}
+
+	public function test_synonyms_and_best_bets(): void {
+		$map = Synonyms::parse( "trash pickup, garbage = solid waste collection\nbad line\n= nothing" );
+		$this->assertSame( 'solid waste collection', Synonyms::rewrite( 'Trash  Pickup', $map ) );
+		$this->assertSame( 'solid waste collection schedule', Synonyms::rewrite( 'garbage schedule', $map ) );
+		$this->assertSame( 'garbageman', Synonyms::rewrite( 'garbageman', $map ) );
+		$this->assertSame( array( 'pay water bill' => array( 42, 108 ) ), Synonyms::parse_best_bets( "Pay Water Bill = 42, 108\nnope = abc" ) );
+	}
+
+	public function test_redirect_normalization_and_csv(): void {
+		$this->assertSame( '/departments/parks', Redirects::normalize( '/Departments/Parks/' ) );
+		$this->assertSame( '/departments', Redirects::normalize( '/Departments/Default.aspx' ) );
+		$this->assertSame( '/page.aspx?id=12', Redirects::normalize( '/Page.aspx?ID=12&utm_source=x' ) );
+		$this->assertSame( '/', Redirects::normalize( '/index.php' ) );
+		$rows = Redirects::parse_csv( "source,target,code\n/Old.aspx,/new/,302\n/x,javascript:alert(1)\n/y,https://other.gov/y\n" );
+		$this->assertCount( 2, $rows );
+		$this->assertSame( array( 'source' => '/old.aspx', 'target' => '/new/', 'code' => 302 ), $rows[0] );
+		$this->assertSame( 301, $rows[1]['code'] );
+	}
+
+	public function test_form_spec(): void {
+		$fields = Spec::parse( "text | Full name | required\nemail | Email | required\nselect | Request type | required | Pothole, Streetlight\nselect | Broken\nbogus | X\ntextarea | Full name" );
+		$this->assertCount( 4, $fields );
+		$this->assertSame( 'full_name_2', $fields[3]['name'] );
+		list( $values, $errors ) = Spec::validate( $fields, array( 'full_name' => '<b>Ann</b>', 'email' => 'bad', 'request_type' => 'Other' ) );
+		$this->assertSame( 'Ann', $values['full_name'] );
+		$this->assertArrayHasKey( 'email', $errors );
+		$this->assertArrayHasKey( 'request_type', $errors );
+		list( , $ok ) = Spec::validate( $fields, array( 'full_name' => 'Ann', 'email' => 'ann@example.org', 'request_type' => 'Pothole' ) );
+		$this->assertSame( array(), $ok );
+	}
+}
