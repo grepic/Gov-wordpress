@@ -16,10 +16,21 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** gov_* content types and taxonomies registered by the active features. */
+/**
+ * gov_* content types and taxonomies declared by the active features. Read from
+ * the model, not from WordPress, because Polylang asks before `init` registers
+ * them and keeps its first answer.
+ */
 function gov_multilingual_objects(): array {
-	$types = array_values( array_filter( get_post_types(), static fn( $t ) => str_starts_with( $t, 'gov_' ) && ! in_array( $t, array( 'gov_form_entry' ), true ) && is_post_type_viewable( $t ) ) );
-	$taxes = array_values( array_filter( get_taxonomies(), static fn( $t ) => str_starts_with( $t, 'gov_' ) ) );
+	$registry = \Grepic\GovCore\Registry::instance();
+	$types    = array();
+	foreach ( $registry->types() as $name => $t ) {
+		// Public pages only: form entries, bookings and other staff records stay in one language.
+		if ( false !== ( $t['public'] ?? true ) ) {
+			$types[] = $name;
+		}
+	}
+	$taxes = array_keys( $registry->taxonomies() );
 	return array( $types, $taxes );
 }
 

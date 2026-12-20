@@ -36,14 +36,17 @@ require_once __DIR__ . '/includes/DemoImport.php';
 
 /**
  * Feature plugins hook into `gov_core_init` to declare their content types,
- * taxonomies and fields. Everything is registered on `init`.
+ * taxonomies and fields. It runs first thing on `after_setup_theme`: late
+ * enough for translated labels (WordPress 6.7+), early enough for Polylang
+ * and WPML, which read the list of translatable types before `init`.
+ * Everything is registered with WordPress on `init`.
  */
 add_action(
-	'plugins_loaded',
+	'after_setup_theme',
 	static function () {
 		do_action( 'gov_core_init', Registry::instance() );
 	},
-	20
+	1
 );
 
 add_action( 'init', array( Registry::instance(), 'register' ), 5 );
