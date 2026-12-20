@@ -37,6 +37,9 @@ final class CoreTest extends TestCase {
 		$this->assertEqualsCanonicalizing( array( 'gov-news', 'gov-accessibility' ), $plan['enable'] );
 		$this->assertSame( array( 'gov-jobs' ), $plan['disable'] );
 		$this->assertSame( array( 'gov-tourism' ), $plan['missing'] );
+		$all = Profiles::plan( array( 'features' => array(), 'all' => true ), $features );
+		$this->assertEqualsCanonicalizing( array( 'gov-news', 'gov-accessibility' ), $all['enable'] );
+		$this->assertSame( array(), $all['disable'] );
 		$keep = Profiles::plan( array( 'features' => array( 'gov-news' ) ), $features, false );
 		$this->assertSame( array(), $keep['disable'] );
 	}

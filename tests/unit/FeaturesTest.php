@@ -4,6 +4,8 @@ use Grepic\Gov\Events\Ical;
 use Grepic\Gov\Search\Synonyms;
 use Grepic\Gov\Redirects\Redirects;
 use Grepic\Gov\Forms\Spec;
+use Grepic\Gov\Sso\Oidc;
+use Grepic\Gov\Newsletter\Newsletter;
 use PHPUnit\Framework\TestCase;
 
 final class FeaturesTest extends TestCase {
@@ -75,5 +77,44 @@ final class FeaturesTest extends TestCase {
 		$this->assertArrayHasKey( 'request_type', $errors );
 		list( , $ok ) = Spec::validate( $fields, array( 'full_name' => 'Ann', 'email' => 'ann@example.org', 'request_type' => 'Pothole' ) );
 		$this->assertSame( array(), $ok );
+	}
+
+	public function test_oidc_claims(): void {
+		$now  = 1800000000;
+		$good = array( 'iss' => 'https://idp.test/', 'aud' => 'client', 'exp' => $now + 300, 'iat' => $now, 'nonce' => 'n1', 'sub' => 'u1' );
+		$this->assertSame( array(), Oidc::check_claims( $good, 'https://idp.test', 'client', 'n1', $now ) );
+		$this->assertSame( array( 'issuer' ), Oidc::check_claims( array( 'iss' => 'https://evil.test' ) + $good, 'https://idp.test', 'client', 'n1', $now ) );
+		$this->assertContains( 'audience', Oidc::check_claims( array( 'aud' => 'other' ) + $good, 'https://idp.test', 'client', 'n1', $now ) );
+		$this->assertContains( 'azp', Oidc::check_claims( array( 'aud' => array( 'client', 'x' ) ) + $good, 'https://idp.test', 'client', 'n1', $now ) );
+		$this->assertContains( 'expired', Oidc::check_claims( array( 'exp' => $now - 3600 ) + $good, 'https://idp.test', 'client', 'n1', $now ) );
+		$this->assertContains( 'nonce', Oidc::check_claims( $good, 'https://idp.test', 'client', 'other', $now ) );
+		$this->assertContains( 'nonce', Oidc::check_claims( $good, 'https://idp.test', 'client', '', $now ) );
+	}
+
+	public function test_oidc_helpers(): void {
+		[ $v, $c ] = Oidc::pkce();
+		$this->assertSame( Oidc::b64( hash( 'sha256', $v, true ) ), $c );
+		$jwt = 'x.' . Oidc::b64( '{"sub":"a","email":"Ana@City.gov","email_verified":true}' ) . '.y';
+		$this->assertSame( 'ana@city.gov', Oidc::email( Oidc::payload( $jwt ) ) );
+		$this->assertSame( '', Oidc::email( array( 'email' => 'a@b.gov', 'email_verified' => false ) ) );
+		$this->assertNull( Oidc::payload( 'not-a-jwt' ) );
+		$this->assertTrue( Oidc::domain_allowed( 'a@city.gov', "city.gov\n@county.gov" ) );
+		$this->assertFalse( Oidc::domain_allowed( 'a@evilcity.gov', 'city.gov' ) );
+		$this->assertFalse( Oidc::domain_allowed( 'a@city.gov', '' ) );
+		$this->assertSame( array( 'editor', 'gov_approver' ), Oidc::roles( array( 'web-editors', 'leads' ), "web-editors = editor\nleads = gov_approver\nnope", 'subscriber' ) );
+		$this->assertSame( array( 'subscriber' ), Oidc::roles( array(), 'x = editor', 'subscriber' ) );
+		$url = Oidc::authorize_url( 'https://idp.test/auth', 'c', 'https://site/cb', 's', 'n', 'ch' );
+		$this->assertStringContainsString( 'code_challenge_method=S256', $url );
+		$this->assertStringContainsString( 'redirect_uri=https%3A%2F%2Fsite%2Fcb', $url );
+	}
+
+	public function test_newsletter(): void {
+		$lists = Newsletter::lists( "news | News\nEvents\n bad key! | Bad" );
+		$this->assertSame( array( 'news' => 'News', 'events' => 'Events', 'badkey' => 'Bad' ), $lists );
+		$this->assertSame( array( 'news' ), Newsletter::pick( array( 'news', 'hack' ), $lists ) );
+		$t = Newsletter::token( 'confirm', 'A@b.gov', 'secret' );
+		$this->assertTrue( Newsletter::verify( 'confirm', 'a@b.gov', $t, 'secret' ) );
+		$this->assertFalse( Newsletter::verify( 'unsubscribe', 'a@b.gov', $t, 'secret' ) );
+		$this->assertFalse( Newsletter::verify( 'confirm', 'a@b.gov', '', 'secret' ) );
 	}
 }

@@ -1,0 +1,25 @@
+{
+  "id": "company-website",
+  "name": "Company website",
+  "source": "Common features of corporate and agency websites",
+  "features": [
+    "gov-news",
+    "gov-events",
+    "gov-departments",
+    "gov-directory",
+    "gov-jobs",
+    "gov-faq",
+    "gov-forms",
+    "gov-maps",
+    "gov-search",
+    "gov-seo",
+    "gov-analytics",
+    "gov-redirects",
+    "gov-newsletter",
+    "gov-multilingual",
+    "gov-portfolio",
+    "gov-testimonials",
+    "gov-pricing"
+  ],
+  "notes": "Services, team, careers, projects, testimonials, price list, contact forms, newsletter, several languages."
+}

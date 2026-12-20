@@ -21,6 +21,8 @@ if ( ! $integration ) {
 	require_once $p . '/gov-search/includes/Synonyms.php';
 	require_once $p . '/gov-redirects/includes/Redirects.php';
 	require_once $p . '/gov-forms/includes/Spec.php';
+	require_once $p . '/gov-sso/includes/Oidc.php';
+	require_once $p . '/gov-newsletter/includes/Newsletter.php';
 	return;
 }
 

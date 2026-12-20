@@ -1,6 +1,6 @@
 {
   "id": "municipal-standard",
-  "name": "Municipal website \u2013 standard",
+  "name": "Municipal website – standard",
   "source": "Feature frequency across recent US public-sector website RFPs",
   "features": [
     "gov-news",
@@ -16,7 +16,9 @@
     "gov-search",
     "gov-seo",
     "gov-analytics",
-    "gov-redirects"
+    "gov-redirects",
+    "gov-newsletter",
+    "gov-multilingual"
   ],
   "notes": "City/county site: news, events, departments & services, meetings, documents, alerts, forms, maps, workflow."
 }

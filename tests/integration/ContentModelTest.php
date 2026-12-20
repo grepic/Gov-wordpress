@@ -105,4 +105,44 @@ final class ContentModelTest extends WP_UnitTestCase {
 		$q = new WP_Query( array( 'post_type' => 'gov_document', 's' => 'Board packet' ) );
 		$this->assertSame( 0, $q->found_posts );
 	}
+
+	public function test_company_types_exist(): void {
+		foreach ( array( 'gov_project', 'gov_testimonial', 'gov_plan' ) as $t ) {
+			$this->assertTrue( post_type_exists( $t ), $t );
+		}
+		$this->assertTrue( taxonomy_exists( 'gov_sector' ) );
+	}
+
+	public function test_testimonials_need_consent(): void {
+		$with    = self::factory()->post->create( array( 'post_type' => 'gov_testimonial', 'post_status' => 'publish', 'post_content' => 'Great service' ) );
+		$without = self::factory()->post->create( array( 'post_type' => 'gov_testimonial', 'post_status' => 'publish', 'post_content' => 'Not cleared' ) );
+		update_post_meta( $with, 'gov_consent', '1' );
+		update_post_meta( $with, 'gov_person', 'Ana' );
+		$ids = wp_list_pluck( gov_testimonials_get( 10 ), 'ID' );
+		$this->assertContains( $with, $ids );
+		$this->assertNotContains( $without, $ids );
+	}
+
+	public function test_newsletter_double_opt_in(): void {
+		global $wpdb;
+		reset_phpmailer_instance();
+		$this->assertSame( 'lists', gov_newsletter_subscribe( 'ana@example.com', array( 'nope' ) ) );
+		$this->assertSame( '', gov_newsletter_subscribe( 'Ana@Example.com', array( 'news' ) ) );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE email = %s', gov_newsletter_table(), 'ana@example.com' ) );
+		$this->assertSame( 'pending', $row->status );
+		$mail = tests_retrieve_phpmailer_instance()->get_sent();
+		$this->assertStringContainsString( 'gov_nl=confirm', $mail->body );
+	}
+
+	public function test_multilingual_registers_types_for_polylang(): void {
+		$types = apply_filters( 'pll_get_post_types', array(), false );
+		$this->assertArrayHasKey( 'gov_event', $types );
+		$this->assertArrayNotHasKey( 'gov_form_entry', $types );
+		$this->assertSame( '', gov_multilingual_switcher() );
+	}
+
+	public function test_full_profile_switches_everything_on(): void {
+		$plan = Profiles::plan( Profiles::all()['full'], Features::all() );
+		$this->assertSame( array(), $plan['disable'] );
+	}
 }

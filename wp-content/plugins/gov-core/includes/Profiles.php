@@ -1,6 +1,7 @@
 <?php
 /**
- * Tender profiles: JSON files that list which features a tender needs.
+ * Site profiles: JSON files that list which features a kind of site or a
+ * tender needs. "all": true switches every installed feature on.
  *
  * {
  *   "id": "municipal-standard",
@@ -58,6 +59,7 @@ final class Profiles {
 			'source'   => (string) ( $data['source'] ?? '' ),
 			'notes'    => (string) ( $data['notes'] ?? '' ),
 			'features' => array_values( array_unique( $features ) ),
+			'all'      => ! empty( $data['all'] ),
 		);
 	}
 
@@ -75,6 +77,9 @@ final class Profiles {
 			'disable' => array(),
 			'missing' => array(),
 		);
+		if ( ! empty( $profile['all'] ) ) {
+			$profile['features'] = array_keys( $features );
+		}
 		foreach ( $profile['features'] as $slug ) {
 			if ( ! isset( $features[ $slug ] ) ) {
 				$plan['missing'][] = $slug;

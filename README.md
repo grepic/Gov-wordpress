@@ -37,6 +37,12 @@ Každá funkce je samostatný plugin a pro každou zakázku se zapne jen to, co 
 | gov-portal | Obsah jen pro členy (portál rady, partneři) | |
 | gov-tourism | Turistika: místa, itineráře, obce | |
 | gov-econdev | Ekonomický rozvoj: volné pozemky a budovy, site selector, pobídky | |
+| gov-newsletter | Odběr novinek s tématy, potvrzením e-mailem, odhlášením jedním klikem, exportem CSV a webhookem do GovDelivery/Mailchimpu | |
+| gov-multilingual | Překlady všech typů obsahu přes Polylang nebo WPML, přepínač jazyků | |
+| gov-sso | Přihlášení zaměstnanců přes OpenID Connect (Entra ID, Okta, Google, Keycloak), PKCE, povolené domény, mapování skupin na role | |
+| gov-portfolio | Firemní weby: projekty a případové studie | |
+| gov-testimonials | Reference klientů, zobrazí se jen se souhlasem dané osoby | |
+| gov-pricing | Ceník a tarify, doporučený tarif | |
 
 Seznam funkcí vychází z četnosti požadavků v aktuálních amerických zakázkách na weby měst a institucí.
 
@@ -53,6 +59,8 @@ wp gov features disable gov-jobs
 wp gov profile list
 wp gov profile apply municipal-standard --dry-run
 wp gov profile apply municipal-standard
+wp gov profile apply full              # všechno zapnout, pak vypnout, co web nepotřebuje
+wp gov profile apply company-website   # firemní web
 ```
 
 Nová zakázka = nový JSON v `gov-core/profiles/` (profily pro konkrétní zakázky držíme mimo veřejné repo).
