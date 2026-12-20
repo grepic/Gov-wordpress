@@ -151,7 +151,7 @@ add_action(
 				'url'   => $link,
 			);
 			// The things people ask a chatbot about most: services, departments, FAQs and current news.
-			if ( in_array( $name, array( 'gov_service', 'gov_department', 'gov_faq', 'gov_news', 'gov_degree', 'gov_facility' ), true ) ) {
+			if ( in_array( $name, array( 'gov_service', 'gov_department', 'gov_faq', 'gov_news', 'gov_facility', 'gov_closure', 'gov_capital_project' ), true ) ) {
 				foreach ( get_posts(
 					array(
 						'post_type'   => $name,

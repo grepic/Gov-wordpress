@@ -28,7 +28,12 @@
     "gov-bids",
     "gov-faq",
     "gov-stats",
-    "gov-gallery"
+    "gov-gallery",
+    "gov-capital-projects",
+    "gov-engagement",
+    "gov-closures",
+    "gov-volunteer",
+    "gov-lookup"
   ],
   "notes": "City/county site: news, events, departments & services, meetings, documents, alerts, forms, maps, workflow."
 }

@@ -21,6 +21,7 @@ final class ContentModelTest extends WP_UnitTestCase {
 	}
 
 	public function test_default_terms_are_seeded(): void {
+		delete_option( 'gov_core_seeded_terms' );
 		Registry::instance()->seed_default_terms();
 		$this->assertNotEmpty( term_exists( 'Press releases', 'gov_news_category' ) );
 		$this->assertNotEmpty( term_exists( 'City Council', 'gov_public_body' ) );

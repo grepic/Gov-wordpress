@@ -28,6 +28,7 @@ if ( ! $integration ) {
 	require_once $p . '/gov-core/includes/Importer.php';
 	require_once $p . '/gov-core/includes/Demo.php';
 	require_once $p . '/gov-core/includes/Icons.php';
+	require_once $p . '/gov-lookup/includes/Lookup.php';
 	return;
 }
 

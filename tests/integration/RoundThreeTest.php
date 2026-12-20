@@ -23,14 +23,14 @@ final class RoundThreeTest extends WP_UnitTestCase {
 	}
 
 	public function test_new_types_exist(): void {
-		foreach ( array( 'gov_album', 'gov_business', 'gov_stat', 'gov_degree', 'gov_course', 'gov_center', 'gov_booking', 'gov_sponsor' ) as $type ) {
+		foreach ( array( 'gov_album', 'gov_business', 'gov_stat', 'gov_booking', 'gov_sponsor' ) as $type ) {
 			$this->assertTrue( post_type_exists( $type ), $type );
 		}
-		foreach ( array( 'gov_collection', 'gov_business_category', 'gov_business_tag', 'gov_school', 'gov_subject' ) as $tax ) {
+		foreach ( array( 'gov_collection', 'gov_business_category', 'gov_business_tag' ) as $tax ) {
 			$this->assertTrue( taxonomy_exists( $tax ), $tax );
 		}
 		$person = Registry::instance()->fields( 'gov_person' );
-		foreach ( array( 'job_title', 'expertise', 'publications', 'cv', 'office_hours' ) as $key ) {
+		foreach ( array( 'job_title', 'email', 'phone' ) as $key ) {
 			$this->assertArrayHasKey( $key, $person, $key );
 		}
 		$this->assertArrayHasKey( 'department', Registry::instance()->fields( 'gov_event' ) );
@@ -190,6 +190,10 @@ final class RoundThreeTest extends WP_UnitTestCase {
 		gov_forms_register_page_meta(); // The test framework drops registered meta between tests.
 		$page = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/pages/' . $r['ids']['report-a-concern'] ) )->get_data();
 		$this->assertSame( (string) $r['ids']['report-a-concern-form'], $page['meta']['gov_form'] );
+		$this->assertCount( 1, gov_closures_current() );
+		$this->assertCount( 1, gov_engagement_open() );
+		$this->assertSame( 'Tuesday', gov_lookup( '120 Main Street' )[0]['answers']['trash_day']['value'] );
+		$this->assertSame( 'District 2', gov_lookup( '7 River Rd' )[0]['answers']['district']['value'] );
 		// Running it again updates instead of duplicating.
 		$again = \Grepic\GovCore\DemoImport::run( $data );
 		$this->assertSame( $r['ids'], $again['ids'] );

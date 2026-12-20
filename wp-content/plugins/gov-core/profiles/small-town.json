@@ -17,7 +17,9 @@
     "gov-facilities",
     "gov-boards",
     "gov-social",
-    "gov-business"
+    "gov-business",
+    "gov-lookup",
+    "gov-closures"
   ],
   "notes": "Lean set for small towns: news, events, departments, meetings, documents, alerts, forms."
 }

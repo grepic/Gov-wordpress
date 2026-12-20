@@ -45,6 +45,22 @@ add_action(
 						'type'  => 'number',
 						'label' => __( 'Order', 'gov-stats' ),
 					),
+					'target' => array(
+						'label' => __( 'Target', 'gov-stats' ),
+						'help'  => __( 'Performance goal, e.g. "90%" or "under 5 minutes". Shown next to the number on the performance dashboard.', 'gov-stats' ),
+					),
+					'trend'  => array(
+						'type'    => 'select',
+						'label'   => __( 'Trend', 'gov-stats' ),
+						'options' => array(
+							''          => __( 'Not shown', 'gov-stats' ),
+							'improving' => __( 'Improving', 'gov-stats' ),
+							'steady'    => __( 'Steady', 'gov-stats' ),
+							'declining' => __( 'Declining', 'gov-stats' ),
+						),
+					),
+					'period' => array( 'label' => __( 'Period', 'gov-stats' ) ),
+					'goal'   => array( 'label' => __( 'Strategic goal', 'gov-stats' ) ),
 				),
 			)
 		);

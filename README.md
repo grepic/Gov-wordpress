@@ -52,8 +52,12 @@ Každá funkce je samostatný plugin a pro každou zakázku se zapne jen to, co 
 | gov-social | Odkazy na sociální sítě a sdílení stránky bez sledovacích skriptů | |
 | gov-gallery | Fotogalerie, videa, audio, orální historie a příběhy s přepisem, sbírky; příběhy od veřejnosti se zveřejní až se souhlasem | |
 | gov-business | Adresář firem a nájemců: kategorie, vlastnictví (místní, menšinové, ženské, veteránské), adresa a jednotka, otevírací doba, mapa | |
-| gov-stats | „Čísla“ na úvodní stránce `[gov_stats]` (obyvatelé, studenti, hektary parků) | |
-| gov-academics | Univerzity a fakulty: obory a programy s tlačítky Apply / Request info / Visit, katalog předmětů, centra a kliniky, fakulty a obory, profily vyučujících (odbornost, vzdělání, publikace, konzultační hodiny, CV) | |
+| gov-stats | „Čísla“ na úvodní stránce `[gov_stats]` (obyvatelé, hektary parků) a ukazatele výkonu: cíl, trend, období, strategický cíl | |
+| gov-capital-projects | Investiční projekty (CIP): stav, rozpočet, financování, termíny, % hotovo, dodavatel, mapa, průběžné zprávy; `/capital-projects/` | |
+| gov-engagement | Připomínkování a zapojení veřejnosti („Get involved“): otevřené konzultace, termíny, průzkum, veřejné setkání, výsledky; `[gov_engagement]` | |
+| gov-closures | Uzavírky silnic a chodníků: od–do, rozsah, objížďka, mapa; archiv ukazuje jen aktuální | |
+| gov-volunteer | Dobrovolnické příležitosti: kdy, kde, kolik lidí, věk, dovednosti, přihlášení | |
+| gov-lookup | „Co platí pro mou adresu“: den odvozu odpadu, recyklace, obvod a zastupitel, volební místnost; `[gov_lookup]`, `GET /wp-json/gov/v1/lookup?address=` | |
 
 Seznam funkcí vychází z četnosti požadavků v aktuálních amerických zakázkách na weby měst a institucí.
 
@@ -70,6 +74,7 @@ wp gov features disable gov-jobs
 wp gov profile list
 wp gov profile apply municipal-standard --dry-run
 wp gov profile apply municipal-standard
+# další profily: small-town, large-city, public-authority-nonprofit, full
 wp gov profile apply full              # všechno zapnout, pak vypnout, co web nepotřebuje
 wp gov profile apply company-website   # firemní web
 ```
