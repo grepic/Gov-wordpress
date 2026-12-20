@@ -346,7 +346,7 @@
       },
       "terms": {
         "gov_project_type": [
-          "Streets"
+          "Streets & sidewalks"
         ]
       }
     },
@@ -359,9 +359,8 @@
       "fields": {
         "opens": "today-20",
         "closes": "today+70",
-        "how": "Online survey, open house, email",
-        "survey": "https://example.com/survey",
-        "meeting": "Jan 14, 2027, 6 p.m., City Hall"
+        "how": "Take the online survey, come to the open house on Jan 14 at 6 p.m. at City Hall, or email planning@example.gov.",
+        "survey": "https://example.com/survey"
       }
     },
     {
