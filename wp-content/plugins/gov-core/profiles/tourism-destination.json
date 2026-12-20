@@ -1,23 +1,25 @@
 {
-  "id": "tourism-destination",
-  "name": "Tourism / destination website",
-  "source": "Feature frequency across recent US public-sector website RFPs",
-  "features": [
-    "gov-tourism",
-    "gov-events",
-    "gov-news",
-    "gov-maps",
-    "gov-forms",
-    "gov-portal",
-    "gov-search",
-    "gov-seo",
-    "gov-analytics",
-    "gov-redirects",
-    "gov-workflow",
-    "gov-social",
-    "gov-slides",
-    "gov-business",
-    "gov-gallery"
-  ],
-  "notes": "Places to go, itineraries, towns, events with map, story content, partner logins, referral tracking."
+	"id": "tourism-destination",
+	"name": "Tourism / destination website",
+	"source": "Feature frequency across recent US public-sector website RFPs",
+	"features": [
+		"gov-tourism",
+		"gov-events",
+		"gov-news",
+		"gov-maps",
+		"gov-forms",
+		"gov-portal",
+		"gov-search",
+		"gov-seo",
+		"gov-performance",
+		"gov-media",
+		"gov-analytics",
+		"gov-redirects",
+		"gov-workflow",
+		"gov-social",
+		"gov-slides",
+		"gov-business",
+		"gov-gallery"
+	],
+	"notes": "Places to go, itineraries, towns, events with map, story content, partner logins, referral tracking."
 }
