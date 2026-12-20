@@ -89,7 +89,7 @@ final class ContentModelTest extends WP_UnitTestCase {
 		$this->assertTrue( $features['gov-accessibility']['required'] );
 		$plan = Profiles::plan( Profiles::all()['municipal-standard'], $features );
 		$this->assertSame( array(), $plan['missing'] );
-		$this->assertContains( 'gov-jobs', $plan['disable'] );
+		$this->assertContains( 'gov-tourism', $plan['disable'] );
 		$this->assertNotContains( 'gov-security', $plan['disable'] );
 	}
 
