@@ -40,3 +40,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .gov-timeline li { padding: 0 0 1.5rem 1.25rem; }
 .gov-timeline-date { margin: 0; color: var(--wp--preset--color--muted); }
 progress { width: 100%; max-width: 30rem; height: 1rem; }
+
+/* Home tasks: big search, icon tiles, figures. Media, businesses, sponsors, request status, bookings. */
+.gov-home-search .wp-block-search__input { font-size: 1.25rem; padding: .9rem 1rem; }
+.gov-home-search .wp-block-search__label { font-size: 1.5rem; font-weight: 700; }
+.gov-quick-links ul, .gov-stats ul, .gov-gallery-grid, .gov-sponsors { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.gov-quick-links a { display: flex; flex-direction: column; align-items: center; gap: .5rem; min-height: 7.5rem; padding: 1rem .75rem; text-align: center; font-weight: 700; text-decoration: none; border: 2px solid var(--wp--preset--color--border); border-radius: 8px; color: var(--wp--preset--color--contrast); }
+.gov-quick-links a:hover { border-color: var(--wp--preset--color--primary); color: var(--wp--preset--color--primary); }
+.gov-quick-links .gov-icon { color: var(--wp--preset--color--primary); }
+.gov-stats li { text-align: center; padding: 1rem; background: var(--wp--preset--color--surface); }
+.gov-stat-value { display: block; font-size: 2.25rem; line-height: 1.1; color: var(--wp--preset--color--primary); }
+.gov-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.gov-gallery-grid img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.gov-gallery-grid span { display: block; padding: .5rem 0; font-weight: 700; }
+.gov-sponsors { align-items: center; }
+.gov-sponsors img { max-height: 4rem; width: auto; }
+.gov-transcript { margin: 1.5rem 0; padding: 1rem; background: var(--wp--preset--color--surface); }
+.gov-request-result dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; padding: 1rem 1.25rem; border-left: 4px solid var(--wp--preset--color--primary); background: var(--wp--preset--color--surface); }
+.gov-request-result dd { margin: 0; }
+.gov-hint { color: var(--wp--preset--color--muted); }
+.gov-availability ul { columns: 2 16rem; }

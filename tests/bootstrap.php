@@ -24,6 +24,10 @@ if ( ! $integration ) {
 	require_once $p . '/gov-sso/includes/Oidc.php';
 	require_once $p . '/gov-newsletter/includes/Newsletter.php';
 	require_once $p . '/gov-social/includes/Share.php';
+	require_once $p . '/gov-core/includes/Llms.php';
+	require_once $p . '/gov-core/includes/Importer.php';
+	require_once $p . '/gov-core/includes/Demo.php';
+	require_once $p . '/gov-core/includes/Icons.php';
 	return;
 }
 

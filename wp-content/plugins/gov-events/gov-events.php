@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Gov Events
- * Description:       Events calendar: upcoming/past listing, iCalendar feeds, Event structured data and accessibility information.
+ * Description:       Events calendar: upcoming/past listing, calendars per department (?department=), iCalendar feeds, Event structured data and accessibility information.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -57,6 +57,12 @@ add_action(
 						'help'  => __( 'Leave empty for free events.', 'gov-events' ),
 					),
 					'organizer'        => array( 'label' => __( 'Organizer', 'gov-events' ) ),
+					'department'       => array(
+						'type'      => 'post',
+						'post_type' => 'gov_department',
+						'label'     => __( 'Department calendar', 'gov-events' ),
+						'help'      => __( 'Shows the event on that department\'s calendar (Parks, Library, Police…). Needs Departments switched on.', 'gov-events' ),
+					),
 					'accessibility'    => array(
 						'type'  => 'textarea',
 						'label' => __( 'Accessibility information', 'gov-events' ),
@@ -119,9 +125,12 @@ add_action(
 		$q->set( 'meta_key', 'gov_start' );
 		$q->set( 'orderby', 'meta_value' );
 		$q->set( 'order', $past ? 'DESC' : 'ASC' );
+		$dept = absint( $_GET['department'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
 		$q->set(
 			'meta_query',
-			$past
+			gov_events_in_department(
+				$dept,
+				$past
 				? array(
 					array(
 						'key'     => 'gov_start',
@@ -142,9 +151,25 @@ add_action(
 						'compare' => '>=',
 					),
 				)
+			)
 		);
 	}
 );
+
+/** Narrows a meta query to one department's calendar (0 = all departments). */
+function gov_events_in_department( int $dept, array $clauses ): array {
+	if ( ! $dept ) {
+		return $clauses;
+	}
+	return array(
+		'relation' => 'AND',
+		array(
+			'key'   => 'gov_department',
+			'value' => (string) $dept,
+		),
+		$clauses,
+	);
+}
 
 /** iCalendar feed: /events/?ical=1 (all upcoming) or /events/my-event/?ical=1. */
 add_action(
@@ -160,12 +185,15 @@ add_action(
 				'meta_key'    => 'gov_start', // phpcs:ignore WordPress.DB.SlowDBQuery
 				'orderby'     => 'meta_value',
 				'order'       => 'ASC',
-				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_query'  => gov_events_in_department( // phpcs:ignore WordPress.DB.SlowDBQuery
+					absint( $_GET['department'] ?? 0 ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 					array(
-						'key'     => 'gov_start',
-						'value'   => current_time( 'Y-m-d\TH:i' ),
-						'compare' => '>=',
-					),
+						array(
+							'key'     => 'gov_start',
+							'value'   => current_time( 'Y-m-d\TH:i' ),
+							'compare' => '>=',
+						),
+					)
 				),
 			)
 		);

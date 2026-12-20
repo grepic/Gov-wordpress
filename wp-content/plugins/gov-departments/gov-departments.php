@@ -84,6 +84,13 @@ add_action(
 						'type'  => 'textarea',
 						'label' => __( 'Who can apply', 'gov-departments' ),
 					),
+					'icon'            => array(
+						'type'    => 'select',
+						'label'   => __( 'Icon on the home page', 'gov-departments' ),
+						'help'    => __( 'Services with an icon show as "I want to…" tiles at the top of the home page.', 'gov-departments' ),
+						'options' => array_combine( array_keys( \Grepic\GovCore\Icons::PATHS ), array_map( static fn( $k ) => ucfirst( $k ), array_keys( \Grepic\GovCore\Icons::PATHS ) ) ),
+						'hidden'  => true,
+					),
 				),
 				'schema'   => static fn( WP_Post $p ) => array(
 					'@type'    => 'GovernmentService',
@@ -106,4 +113,65 @@ add_action(
 			)
 		);
 	}
+);
+
+/**
+ * Quick links with icons ("I want to…" tiles): the list set in Gov Site → Quick links
+ * (option gov_quick_links), otherwise services that have an icon.
+ *
+ * @return array<int,array{label:string,url:string,icon:string}>
+ */
+function gov_departments_quick_links( int $limit = 8 ): array {
+	$links = array_filter( (array) get_option( 'gov_quick_links', array() ), static fn( $l ) => is_array( $l ) && ! empty( $l['label'] ) && ! empty( $l['url'] ) );
+	if ( $links ) {
+		return array_slice( array_values( $links ), 0, $limit );
+	}
+	$out = array();
+	foreach ( get_posts(
+		array(
+			'post_type'    => 'gov_service',
+			'numberposts'  => $limit,
+			'meta_key'     => 'gov_icon', // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_compare' => '!=',
+			'meta_value'   => '', // phpcs:ignore WordPress.DB.SlowDBQuery
+			'orderby'      => 'menu_order title',
+			'order'        => 'ASC',
+		)
+	) as $p ) {
+		$out[] = array(
+			'label' => get_the_title( $p ),
+			'url'   => get_permalink( $p ),
+			'icon'  => \Grepic\GovCore\Registry::get( $p->ID, 'icon' ),
+		);
+	}
+	return $out;
+}
+
+/** [gov_quick_links]: icon tiles for the most used tasks. */
+add_shortcode(
+	'gov_quick_links',
+	static function () {
+		$links = gov_departments_quick_links();
+		if ( ! $links ) {
+			return '';
+		}
+		$out = '<nav class="gov-quick-links" aria-label="' . esc_attr__( 'I want to', 'gov-departments' ) . '"><ul>';
+		foreach ( $links as $l ) {
+			$out .= '<li><a href="' . esc_url( $l['url'] ) . '">' . \Grepic\GovCore\Icons::svg( (string) ( $l['icon'] ?? 'info' ) ) . '<span>' . esc_html( $l['label'] ) . '</span></a></li>';
+		}
+		return $out . '</ul></nav>';
+	}
+);
+
+/** Department pages link to the department's own calendar. */
+add_filter(
+	'the_content',
+	static function ( $content ) {
+		if ( ! is_singular( 'gov_department' ) || ! in_the_loop() || ! post_type_exists( 'gov_event' ) ) {
+			return $content;
+		}
+		$url = add_query_arg( 'department', get_the_ID(), get_post_type_archive_link( 'gov_event' ) );
+		return $content . '<p class="gov-dept-calendar"><a href="' . esc_url( $url ) . '">' . esc_html__( 'Department calendar', 'gov-departments' ) . '</a> · <a href="' . esc_url( add_query_arg( 'ical', 1, $url ) ) . '">' . esc_html__( 'Add to my calendar (.ics)', 'gov-departments' ) . '</a></p>';
+	},
+	30
 );

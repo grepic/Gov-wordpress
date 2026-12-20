@@ -28,6 +28,11 @@ require_once __DIR__ . '/includes/JsonLd.php';
 require_once __DIR__ . '/includes/Features.php';
 require_once __DIR__ . '/includes/Profiles.php';
 require_once __DIR__ . '/includes/Admin.php';
+require_once __DIR__ . '/includes/Icons.php';
+require_once __DIR__ . '/includes/Llms.php';
+require_once __DIR__ . '/includes/Importer.php';
+require_once __DIR__ . '/includes/Demo.php';
+require_once __DIR__ . '/includes/DemoImport.php';
 
 /**
  * Feature plugins hook into `gov_core_init` to declare their content types,

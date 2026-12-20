@@ -19,6 +19,9 @@ final class Registry {
 	/** @var array<string,array> */
 	private array $taxonomies = array();
 
+	/** @var array<string,array> Fields other features add to a type, kept until the type is declared. */
+	private array $extensions = array();
+
 	public static function instance(): Registry {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -39,10 +42,22 @@ final class Registry {
 	 * public (bool), schema (callable returning JSON-LD array for a post).
 	 */
 	public function content_type( string $name, array $args ): self {
-		$args['fields']         = $this->normalize_fields( $args['fields'] ?? array() );
+		$args['fields']         = $this->normalize_fields( array_merge( $args['fields'] ?? array(), $this->extensions[ $name ] ?? array() ) );
 		$args['taxonomies']     = $args['taxonomies'] ?? array();
 		$args['display_fields'] = $args['display_fields'] ?? true;
 		$this->types[ $name ]   = $args;
+		return $this;
+	}
+
+	/**
+	 * Add fields to a content type that another feature declares (e.g. faculty fields on Directory).
+	 * Works before or after the type is declared; does nothing if the type never is.
+	 */
+	public function extend( string $type, array $fields ): self {
+		$this->extensions[ $type ] = array_merge( $this->extensions[ $type ] ?? array(), $fields );
+		if ( isset( $this->types[ $type ] ) ) {
+			$this->types[ $type ]['fields'] = array_merge( $this->types[ $type ]['fields'], $this->normalize_fields( $fields ) );
+		}
 		return $this;
 	}
 

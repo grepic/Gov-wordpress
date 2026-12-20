@@ -16,11 +16,11 @@ Každá funkce je samostatný plugin a pro každou zakázku se zapne jen to, co 
 
 | Plugin | Co dělá | Povinný |
 |---|---|---|
-| gov-accessibility | Kontrola obsahu při uložení (alt texty, nadpisy, odkazy, tabulky, iframe, PDF), fokus, skip link, prohlášení o přístupnosti | ano |
+| gov-accessibility | Kontrola obsahu při uložení (alt texty, nadpisy, odkazy, tabulky, iframe, PDF), report celého webu s týdenním skenem, fokus, skip link, prohlášení o přístupnosti | ano |
 | gov-security | XML-RPC vypnuto, bezpečnostní hlavičky, HSTS, ochrana proti výčtu uživatelů, limit přihlášení | ano |
 | gov-news | Novinky, tiskové zprávy, příběhy, veřejné vyhlášky | |
-| gov-events | Kalendář akcí, iCal, budoucí/minulé akce, Event schema | |
-| gov-departments | Odbory a katalog služeb („Chci…“) | |
+| gov-events | Kalendář akcí, kalendáře odborů (`?department=`), iCal, budoucí/minulé akce, Event schema | |
+| gov-departments | Odbory a katalog služeb („Chci…“), dlaždice s ikonami na úvodní stránce `[gov_quick_links]`, kalendář odboru | |
 | gov-directory | Adresář zaměstnanců, zastupitelů, nájemců, partnerů | |
 | gov-documents | Knihovna dokumentů se stavem přístupnosti | |
 | gov-meetings | Zasedání, programy, podklady, zápisy, záznamy | |
@@ -28,8 +28,8 @@ Každá funkce je samostatný plugin a pro každou zakázku se zapne jen to, co 
 | gov-bids | Veřejné zakázky / RFP, automatické uzavření po termínu | |
 | gov-faq, gov-jobs | FAQ a volná místa se structured data | |
 | gov-maps | Mapa Leaflet + textový seznam, vložení ArcGIS | |
-| gov-forms | Přístupné formuláře místo PDF, souhrn chyb, antispam bez CAPTCHA, export CSV; žádosti občanů (311) posílá podle odpovědi na správný odbor, limit míst pro registrace, návrhy akcí a výpisů od veřejnosti jako koncept ke schválení, JSON API pro headless | |
-| gov-search | Vyhledávání přes všechny typy, synonyma, doporučené výsledky, JSON API pro chatbota, llms.txt, přehled hledaných a nenalezených výrazů | |
+| gov-forms | Přístupné formuláře místo PDF, přílohy (fotky, PDF, Word do 10 MB, mimo veřejný web), souhrn chyb, antispam bez CAPTCHA, export CSV; žádosti občanů (311) posílá podle odpovědi na správný odbor, referenční číslo a stránka `/request-status` se stavem žádosti a e-mailem při změně, rezervace zařízení bez dvojí rezervace, limit míst pro registrace, návrhy akcí, firem a příběhů od veřejnosti jako koncept ke schválení, JSON API (i multipart se soubory) pro headless | |
+| gov-search | Vyhledávání přes všechny typy, synonyma, doporučené výsledky, JSON API pro chatbota, llms.txt se službami, odbory, FAQ a novinkami, přehled hledaných a nenalezených výrazů | |
 | gov-seo | Meta, Open Graph, GovernmentOrganization schema | |
 | gov-analytics | GA4 se souhlasem (Consent Mode v2), odchozí odkazy, stahování | |
 | gov-redirects | Přesměrování ze starého webu, import CSV, API pro headless frontend | |
@@ -43,13 +43,17 @@ Každá funkce je samostatný plugin a pro každou zakázku se zapne jen to, co 
 | gov-portfolio | Firemní weby: projekty a případové studie | |
 | gov-testimonials | Reference klientů, zobrazí se jen se souhlasem dané osoby | |
 | gov-pricing | Ceník a tarify, doporučený tarif | |
-| gov-facilities | Zařízení k pronájmu (altány, sály, hřiště): kapacita, vybavení, sazby, přístupnost, rezervační formulář nebo odkaz na rezervační systém | |
+| gov-facilities | Zařízení k pronájmu (altány, sály, hřiště): kapacita, vybavení, sazby, přístupnost, virtuální prohlídka, rezervační balíček PDF, obsazené termíny na stránce a v API, rezervace ke schválení s potvrzením e-mailem, nebo odkaz na rezervační systém | |
 | gov-programs | Kurzy, tábory a programy: termíny, věk, cena, registrace s limitem míst | |
 | gov-boards | Komise a výbory: členové, termíny zasedání, volná místa, přihláška, propojení se zasedáními | |
-| gov-donations | Sbírky a dary pro neziskovky: cíl, vybraná částka, odkaz na Classy/Givebutter/PayPal | |
+| gov-donations | Sbírky a dary pro neziskovky: cíl, vybraná částka, odkaz na Classy/Givebutter/PayPal, měsíční dar, sponzoři podle úrovně `[gov_sponsors]` | |
 | gov-timeline | Historie a milníky jako přístupná časová osa | |
 | gov-slides | Bannery na úvodní stránce, přístupný slideshow bez samovolného pohybu | |
 | gov-social | Odkazy na sociální sítě a sdílení stránky bez sledovacích skriptů | |
+| gov-gallery | Fotogalerie, videa, audio, orální historie a příběhy s přepisem, sbírky; příběhy od veřejnosti se zveřejní až se souhlasem | |
+| gov-business | Adresář firem a nájemců: kategorie, vlastnictví (místní, menšinové, ženské, veteránské), adresa a jednotka, otevírací doba, mapa | |
+| gov-stats | „Čísla“ na úvodní stránce `[gov_stats]` (obyvatelé, studenti, hektary parků) | |
+| gov-academics | Univerzity a fakulty: obory a programy s tlačítky Apply / Request info / Visit, katalog předmětů, centra a kliniky, fakulty a obory, profily vyučujících (odbornost, vzdělání, publikace, konzultační hodiny, CV) | |
 
 Seznam funkcí vychází z četnosti požadavků v aktuálních amerických zakázkách na weby měst a institucí.
 
@@ -71,6 +75,16 @@ wp gov profile apply company-website   # firemní web
 ```
 
 Nová zakázka = nový JSON v `gov-core/profiles/` (profily pro konkrétní zakázky držíme mimo veřejné repo).
+
+### Ukázkový obsah a převod starého webu
+
+```bash
+wp gov demo wp-content/plugins/gov-core/demo/riverton.json   # zapne funkce a naplní web ukázkou (smyšlené město)
+wp gov demo wp-content/plugins/gov-core/demo/riverton.json --remove
+wp gov import-site https://www.stare-mesto.gov --limit=200 --dry-run   # stránky ze sitemap.xml jako koncepty + přesměrování
+```
+
+Formát ukázkového souboru je popsaný v `gov-core/includes/Demo.php` a stejný soubor načte i Drupal (`drush gov:demo`) a Next.js (`GOV_DEMO_FILE`).
 
 ## Lokální vývoj
 
@@ -106,6 +120,8 @@ switches on exactly what a solicitation asks for.
 
 Switch features in **wp-admin → Gov Site**, or `wp gov features enable|disable <slug>` and
 `wp gov profile apply <id>`. Add a tender by dropping a JSON file into `gov-core/profiles/` (keep tender-specific profiles out of the public repo).
+
+Demo content: `wp gov demo <file.json>` (format in `gov-core/includes/Demo.php`, sample `gov-core/demo/riverton.json`). Old site import: `wp gov import-site <url>` reads its sitemap, copies the main text of each page as a draft and adds a redirect from the old address.
 
 Run locally with `docker compose up -d` or `ddev start`. Tests: `composer test:unit` (no database) and
 `composer test:integration` (MySQL).

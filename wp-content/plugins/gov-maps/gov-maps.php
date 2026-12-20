@@ -66,8 +66,19 @@ add_action(
 	}
 );
 
+/** Every content type with a map pin (lat/lng fields): places, facilities, businesses, sites… */
+function gov_maps_all_types(): array {
+	$out = array();
+	foreach ( \Grepic\GovCore\Registry::instance()->types() as $name => $t ) {
+		if ( isset( $t['fields']['lat'], $t['fields']['lng'] ) && post_type_exists( $name ) ) {
+			$out[] = $name;
+		}
+	}
+	return $out;
+}
+
 /**
- * [gov_map type="parks" post_type="gov_location" height="420"]
+ * [gov_map type="parks" post_type="gov_location" height="420"]; post_type="all" shows every place with a pin.
  * Interactive Leaflet/OpenStreetMap map with a plain list of the same places
  * underneath, so keyboard and screen reader users get the same information.
  * Works for any content type with lat/lng fields (locations, listings, sites).
@@ -75,7 +86,7 @@ add_action(
 add_shortcode(
 	'gov_map',
 	static function ( $atts ) {
-		$a    = shortcode_atts(
+		$a     = shortcode_atts(
 			array(
 				'type'      => '',
 				'post_type' => 'gov_location',
@@ -84,8 +95,9 @@ add_shortcode(
 			$atts,
 			'gov_map'
 		);
-		$args = array(
-			'post_type'   => sanitize_key( $a['post_type'] ),
+		$types = 'all' === $a['post_type'] ? gov_maps_all_types() : array_filter( array_map( 'sanitize_key', explode( ',', $a['post_type'] ) ) );
+		$args  = array(
+			'post_type'   => 1 === count( $types ) ? reset( $types ) : $types,
 			'numberposts' => 500,
 		);
 		if ( $a['type'] && 'gov_location' === $args['post_type'] ) {

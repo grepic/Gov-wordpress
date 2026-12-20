@@ -16,7 +16,8 @@
     "gov-redirects",
     "gov-facilities",
     "gov-boards",
-    "gov-social"
+    "gov-social",
+    "gov-business"
   ],
   "notes": "Lean set for small towns: news, events, departments, meetings, documents, alerts, forms."
 }

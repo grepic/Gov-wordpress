@@ -138,16 +138,35 @@ add_action(
 			return;
 		}
 		header( 'Content-Type: text/plain; charset=utf-8' );
-		$lines = array( '# ' . get_bloginfo( 'name' ), '', '> ' . get_bloginfo( 'description' ), '', '## Sections', '' );
+		header( 'X-Robots-Tag: noindex' );
+		$sections = array();
+		$items    = array();
 		foreach ( \Grepic\GovCore\Registry::instance()->types() as $name => $t ) {
 			$link = get_post_type_archive_link( $name );
-			if ( $link && is_post_type_viewable( $name ) ) {
-				$lines[] = '- [' . ( $t['label'] ?? $name ) . '](' . $link . ')';
+			if ( ! $link || ! is_post_type_viewable( $name ) ) {
+				continue;
+			}
+			$sections[] = array(
+				'label' => (string) ( $t['label'] ?? $name ),
+				'url'   => $link,
+			);
+			// The things people ask a chatbot about most: services, departments, FAQs and current news.
+			if ( in_array( $name, array( 'gov_service', 'gov_department', 'gov_faq', 'gov_news', 'gov_degree', 'gov_facility' ), true ) ) {
+				foreach ( get_posts(
+					array(
+						'post_type'   => $name,
+						'numberposts' => 'gov_news' === $name ? 10 : 40,
+					)
+				) as $p ) {
+					$items[] = array(
+						'title'   => get_the_title( $p ),
+						'url'     => get_permalink( $p ),
+						'summary' => get_the_excerpt( $p ),
+						'section' => (string) ( $t['label'] ?? $name ),
+					);
+				}
 			}
 		}
-		$lines[] = '';
-		$lines[] = '## Key pages';
-		$lines[] = '';
 		foreach ( get_pages(
 			array(
 				'parent'      => 0,
@@ -155,11 +174,23 @@ add_action(
 				'number'      => 30,
 			)
 		) as $page ) {
-			$lines[] = '- [' . get_the_title( $page ) . '](' . get_permalink( $page ) . ')';
+			$items[] = array(
+				'title'   => get_the_title( $page ),
+				'url'     => get_permalink( $page ),
+				'summary' => get_the_excerpt( $page ),
+				'section' => __( 'Key pages', 'gov-search' ),
+			);
 		}
-		$lines[] = '';
-		$lines[] = 'Search API: ' . rest_url( 'gov/v1/search?q=' );
-		echo esc_html( implode( "\n", $lines ) ) . "\n";
+		$text = \Grepic\GovCore\Llms::build(
+			array(
+				'name'        => get_bloginfo( 'name' ),
+				'description' => get_bloginfo( 'description' ),
+				'url'         => home_url( '/' ),
+			),
+			$sections,
+			$items
+		);
+		echo $text . "\nSearch API (JSON): " . esc_url_raw( rest_url( 'gov/v1/search' ) ) . "?q=\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- text/plain built from stripped text.
 		exit;
 	}
 );

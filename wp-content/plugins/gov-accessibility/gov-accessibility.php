@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Gov Accessibility
- * Description:       WCAG 2.1 AA / ADA Title II baseline: checks content on save (alt text, headings, link text, tables, iframes, new-window links, PDFs), visible focus, skip link, reduced motion and an accessibility statement page.
+ * Description:       WCAG 2.1 AA / ADA Title II baseline: checks content on save (alt text, headings, link text, tables, iframes, new-window links, PDFs), a whole-site scan report with a weekly rescan, visible focus, skip link, reduced motion and an accessibility statement page.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -128,4 +128,98 @@ register_activation_hook(
 			)
 		);
 	}
+);
+
+/**
+ * Whole-site scan: checks every published page and item again and keeps a summary.
+ *
+ * @return array{scanned:int,with_issues:int,issues:int,time:int}
+ */
+function gov_a11y_scan_all( int $max = 3000 ): array {
+	$types = array_values( array_filter( get_post_types( array( 'public' => true ) ), 'is_post_type_viewable' ) );
+	$ids   = get_posts(
+		array(
+			'post_type'   => $types,
+			'post_status' => 'publish',
+			'numberposts' => $max,
+			'fields'      => 'ids',
+		)
+	);
+	$sum   = array(
+		'scanned'     => 0,
+		'with_issues' => 0,
+		'issues'      => 0,
+		'time'        => time(),
+	);
+	foreach ( $ids as $id ) {
+		$issues = Checker::check( (string) get_post_field( 'post_content', $id ) );
+		++$sum['scanned'];
+		if ( $issues ) {
+			update_post_meta( $id, '_gov_a11y_issues', $issues );
+			++$sum['with_issues'];
+			$sum['issues'] += count( $issues );
+		} else {
+			delete_post_meta( $id, '_gov_a11y_issues' );
+		}
+	}
+	update_option( 'gov_a11y_last_scan', $sum, false );
+	return $sum;
+}
+
+add_action( 'gov_a11y_weekly_scan', 'gov_a11y_scan_all' );
+add_action(
+	'init',
+	static function () {
+		if ( ! wp_next_scheduled( 'gov_a11y_weekly_scan' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'gov_a11y_weekly_scan' );
+		}
+	}
+);
+
+/** Gov Site → Accessibility report: what to fix, page by page, with a button to scan now. */
+add_action(
+	'admin_menu',
+	static function () {
+		add_submenu_page(
+			'gov-site',
+			__( 'Accessibility report', 'gov-accessibility' ),
+			__( 'Accessibility report', 'gov-accessibility' ),
+			'edit_others_posts',
+			'gov-a11y-report',
+			static function () {
+				if ( isset( $_POST['gov_a11y_scan'] ) && check_admin_referer( 'gov_a11y_scan' ) ) {
+					gov_a11y_scan_all();
+				}
+				$last = (array) get_option( 'gov_a11y_last_scan', array() );
+				echo '<div class="wrap"><h1>' . esc_html__( 'Accessibility report', 'gov-accessibility' ) . '</h1>';
+				if ( $last ) {
+					/* translators: 1: date, 2: pages scanned, 3: pages with problems, 4: problems. */
+					echo '<p>' . esc_html( sprintf( __( 'Last scan %1$s: %2$d pages checked, %3$d with problems, %4$d problems in all.', 'gov-accessibility' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ), (int) $last['scanned'], (int) $last['with_issues'], (int) $last['issues'] ) ) . '</p>';
+				}
+				echo '<form method="post">';
+				wp_nonce_field( 'gov_a11y_scan' );
+				echo '<p><button class="button button-primary" name="gov_a11y_scan" value="1">' . esc_html__( 'Scan the whole site now', 'gov-accessibility' ) . '</button> ' . esc_html__( 'The site is also scanned every week.', 'gov-accessibility' ) . '</p></form>';
+				$ids = get_posts(
+					array(
+						'post_type'   => 'any',
+						'post_status' => 'publish',
+						'numberposts' => 500,
+						'fields'      => 'ids',
+						'meta_key'    => '_gov_a11y_issues', // phpcs:ignore WordPress.DB.SlowDBQuery
+					)
+				);
+				if ( ! $ids ) {
+					echo '<p>' . esc_html__( 'No problems found.', 'gov-accessibility' ) . '</p></div>';
+					return;
+				}
+				echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Page', 'gov-accessibility' ) . '</th><th scope="col">' . esc_html__( 'Problems', 'gov-accessibility' ) . '</th></tr></thead><tbody>';
+				foreach ( $ids as $id ) {
+					$list = array_map( static fn( $i ) => Checker::message( $i['code'] ), (array) get_post_meta( $id, '_gov_a11y_issues', true ) );
+					echo '<tr><td><a href="' . esc_url( (string) get_edit_post_link( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a></td><td>' . esc_html( implode( '; ', array_unique( $list ) ) ) . '</td></tr>';
+				}
+				echo '</tbody></table></div>';
+			}
+		);
+	},
+	20
 );

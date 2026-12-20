@@ -10,7 +10,7 @@ namespace Grepic\Gov\Forms;
 
 final class Renderer {
 
-	public static function render( int $form_id, array $fields, array $values, array $errors, string $nonce ): string {
+	public static function render( int $form_id, array $fields, array $values, array $errors, string $nonce, int $context = 0 ): string {
 		$id   = 'gov-form-' . $form_id;
 		$html = '';
 		if ( $errors ) {
@@ -20,7 +20,9 @@ final class Renderer {
 			}
 			$html .= '</ul></div>';
 		}
-		$html .= '<form class="gov-form" id="' . esc_attr( $id ) . '" method="post" action="#' . esc_attr( $id ) . '" novalidate>';
+		$files = in_array( 'file', array_column( $fields, 'type' ), true );
+		$html .= '<form class="gov-form" id="' . esc_attr( $id ) . '" method="post" action="#' . esc_attr( $id ) . '"' . ( $files ? ' enctype="multipart/form-data"' : '' ) . ' novalidate>';
+		$html .= '<input type="hidden" name="gov_context" value="' . (int) $context . '">';
 		$html .= '<input type="hidden" name="gov_form_id" value="' . (int) $form_id . '"><input type="hidden" name="_gov_nonce" value="' . esc_attr( $nonce ) . '"><input type="hidden" name="gov_t" value="' . time() . '">';
 		$html .= '<div aria-hidden="true" style="position:absolute;left:-9999px"><label>Website <input type="text" name="gov_website" tabindex="-1" autocomplete="off"></label></div>';
 		foreach ( $fields as $f ) {
@@ -56,6 +58,9 @@ final class Renderer {
 		$out = '<div class="gov-field"><label for="' . esc_attr( $fid ) . '">' . $label . '</label>' . $err_html;
 		if ( 'textarea' === $f['type'] ) {
 			$out .= '<textarea id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '" rows="6"' . $req . $invalid . '>' . esc_textarea( $value ) . '</textarea>';
+		} elseif ( 'file' === $f['type'] ) {
+			$hint = '<span class="gov-hint" id="' . esc_attr( $fid ) . '-hint">' . esc_html__( 'PDF, photo, Word, Excel or text file, up to 10 MB.', 'gov-forms' ) . '</span>';
+			$out .= $hint . '<input type="file" id="' . esc_attr( $fid ) . '" name="gov_file_' . esc_attr( $f['name'] ) . '" accept=".' . esc_attr( implode( ',.', Spec::FILE_TYPES ) ) . '" aria-describedby="' . esc_attr( $fid ) . '-hint' . ( $error ? ' ' . esc_attr( $fid ) . '-error' : '' ) . '"' . $req . ( $error ? ' aria-invalid="true"' : '' ) . '>';
 		} elseif ( 'select' === $f['type'] ) {
 			$out .= '<select id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '"' . $req . $invalid . '><option value="">' . esc_html__( 'Choose…', 'gov-forms' ) . '</option>';
 			foreach ( $f['options'] as $opt ) {

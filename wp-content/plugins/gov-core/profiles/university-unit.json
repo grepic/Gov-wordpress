@@ -1,0 +1,28 @@
+{
+  "id": "university-unit",
+  "name": "University college, school or department",
+  "source": "University and law school website RFPs and ITNs (Drupal-based)",
+  "features": [
+    "gov-news",
+    "gov-events",
+    "gov-directory",
+    "gov-academics",
+    "gov-documents",
+    "gov-forms",
+    "gov-workflow",
+    "gov-search",
+    "gov-seo",
+    "gov-analytics",
+    "gov-redirects",
+    "gov-newsletter",
+    "gov-gallery",
+    "gov-stats",
+    "gov-donations",
+    "gov-sso",
+    "gov-social",
+    "gov-slides",
+    "gov-faq",
+    "gov-maps"
+  ],
+  "notes": "Degrees and programs with Apply / Request info / Visit, course catalog, centers and clinics, faculty profiles, news, events, required disclosures in Documents, giving, SSO for staff."
+}
