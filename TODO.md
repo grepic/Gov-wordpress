@@ -20,6 +20,10 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 - [x] Vícejazyčnost (španělština), hreflang, přepínač – WP, D, N
 - [x] Přístupnost: kontrola obsahu při uložení, kontrast designů v testech, stránka přístupnosti – WP, D, N
 - [x] Designy: 4 přepínatelné designy se stejným HTML (20. 12.) – WordPress: Vzhled → Editor → Styly; Drupal: Vzhled → Nastavení → Design (recepty volí výchozí); Next: GOV_THEME. Barvy jsou v Next themes.css, do WP a Drupalu je převádí tools/designs.py (kopie ve složce grepic-sablony/tools), kontrast WCAG AA hlídají testy.
+- [x] Automatické SEO (20. 12.): titulky podle typu, popisky z obsahu, canonical, Open Graph a X karty, obrázek ke sdílení z titulku v barvách designu, drobečková navigace, sitemap bez skrytých stránek, box „Search and sharing“ – gov-seo
+- [x] Alt texty a popisky při nahrání (data fotky, stránka, název souboru, volitelně AI) a seznam Média → To check, videa bez titulků – gov-media
+- [x] Rychlost: WebP/AVIF, velikosti obrázků, cache hlavičky pro návštěvníky, vložené malé CSS, odložené skripty – gov-performance
+- [ ] Rychlost: kritické CSS pro hlavní šablonu změřit na ostrém webu (Lighthouse) a doladit
 - [x] Firemní weby: projekty, reference se souhlasem, ceník – WP, D, N
 - [x] RSS po sekcích – WP (core), D (core), N (`/<sekce>/feed.xml`)
 - [x] Přílohy ve formulářích (do 10 MB, kontrola typu), referenční číslo žádosti a stránka „stav žádosti“, e-mail při změně stavu – WP, D, N
