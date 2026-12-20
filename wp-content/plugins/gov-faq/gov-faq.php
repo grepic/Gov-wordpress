@@ -29,7 +29,14 @@ add_action(
 				'supports' => array( 'title', 'editor', 'revisions', 'page-attributes' ),
 			)
 		);
-		$r->taxonomy( 'gov_faq_topic', array( 'gov_faq' ), array( 'label' => __( 'FAQ topics', 'gov-faq' ), 'slug' => 'faq-topic' ) );
+		$r->taxonomy(
+			'gov_faq_topic',
+			array( 'gov_faq' ),
+			array(
+				'label' => __( 'FAQ topics', 'gov-faq' ),
+				'slug'  => 'faq-topic',
+			)
+		);
 	}
 );
 
@@ -46,11 +53,17 @@ add_filter(
 			$items[] = array(
 				'@type'          => 'Question',
 				'name'           => get_the_title( $p ),
-				'acceptedAnswer' => array( '@type' => 'Answer', 'text' => wp_strip_all_tags( apply_filters( 'the_content', $p->post_content ) ) ),
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => wp_strip_all_tags( apply_filters( 'the_content', $p->post_content ) ),
+				),
 			);
 		}
 		if ( $items ) {
-			$graph[] = array( '@type' => 'FAQPage', 'mainEntity' => $items );
+			$graph[] = array(
+				'@type'      => 'FAQPage',
+				'mainEntity' => $items,
+			);
 		}
 		return $graph;
 	}

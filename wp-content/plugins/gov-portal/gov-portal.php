@@ -28,7 +28,14 @@ const GOV_PORTAL_TYPES = array( 'page', 'gov_document', 'gov_meeting', 'gov_news
 register_activation_hook(
 	__FILE__,
 	static function () {
-		add_role( 'gov_member', __( 'Portal member', 'gov-portal' ), array( 'read' => true, 'read_gov_portal' => true ) );
+		add_role(
+			'gov_member',
+			__( 'Portal member', 'gov-portal' ),
+			array(
+				'read'            => true,
+				'read_gov_portal' => true,
+			)
+		);
 		foreach ( array( 'administrator', 'editor', 'gov_approver' ) as $role ) {
 			$r = get_role( $role );
 			if ( $r ) {
@@ -106,7 +113,10 @@ add_action(
 			return;
 		}
 		$meta   = (array) $q->get( 'meta_query' );
-		$meta[] = array( 'key' => 'gov_members_only', 'compare' => 'NOT EXISTS' );
+		$meta[] = array(
+			'key'     => 'gov_members_only',
+			'compare' => 'NOT EXISTS',
+		);
 		$q->set( 'meta_query', $meta );
 	}
 );

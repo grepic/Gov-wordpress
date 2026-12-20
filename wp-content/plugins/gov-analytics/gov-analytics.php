@@ -69,6 +69,7 @@ gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personali
 (function(){var m=document.cookie.match(/(?:^|; )gov_consent=(granted|denied)/);if(m&&m[1]==='granted'){gtag('consent','update',{analytics_storage:'granted'});}})();
 gtag('js',new Date());gtag('config',<?php echo wp_json_encode( $id ); ?>,{anonymize_ip:true});
 </script>
+<?php // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- must load right after the consent defaults above. ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo rawurlencode( $id ); ?>"></script>
 		<?php
 	},
@@ -97,14 +98,14 @@ add_action(
 var c=document.querySelector('.gov-consent');
 if(c&&!/(?:^|; )gov_consent=/.test(document.cookie)){c.hidden=false;}
 document.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('[data-consent]');
- if(b){var v=b.getAttribute('data-consent');document.cookie='gov_consent='+v+';path=/;max-age=15552000;SameSite=Lax';if(v==='granted'){gtag('consent','update',{analytics_storage:'granted'});}c.hidden=true;return;}
- var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
- var h=a.href;
- if(/^(mailto|tel):/.test(h)){gtag('event','contact_click',{link_url:h});return;}
- var u;try{u=new URL(h);}catch(x){return;}
- if(/\.(pdf|docx?|xlsx?|pptx?|csv|zip)$/i.test(u.pathname)){gtag('event','file_download',{link_url:h,file_extension:u.pathname.split('.').pop()});}
- else if(u.host!==location.host){gtag('event','outbound_click',{link_url:h,link_domain:u.host,link_text:(a.textContent||'').trim().slice(0,100)});}
+var b=e.target.closest&&e.target.closest('[data-consent]');
+if(b){var v=b.getAttribute('data-consent');document.cookie='gov_consent='+v+';path=/;max-age=15552000;SameSite=Lax';if(v==='granted'){gtag('consent','update',{analytics_storage:'granted'});}c.hidden=true;return;}
+var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+var h=a.href;
+if(/^(mailto|tel):/.test(h)){gtag('event','contact_click',{link_url:h});return;}
+var u;try{u=new URL(h);}catch(x){return;}
+if(/\.(pdf|docx?|xlsx?|pptx?|csv|zip)$/i.test(u.pathname)){gtag('event','file_download',{link_url:h,file_extension:u.pathname.split('.').pop()});}
+else if(u.host!==location.host){gtag('event','outbound_click',{link_url:h,link_domain:u.host,link_text:(a.textContent||'').trim().slice(0,100)});}
 });
 })();
 </script>

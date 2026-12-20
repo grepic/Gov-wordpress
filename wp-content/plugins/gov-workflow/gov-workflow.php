@@ -25,13 +25,13 @@ register_activation_hook(
 			'gov_author',
 			__( 'Department author', 'gov-workflow' ),
 			array(
-				'read'                   => true,
-				'edit_posts'             => true,
-				'edit_pages'             => true,
-				'delete_posts'           => true,
-				'upload_files'           => true,
-				'edit_published_posts'   => false,
-				'publish_posts'          => false,
+				'read'                 => true,
+				'edit_posts'           => true,
+				'edit_pages'           => true,
+				'delete_posts'         => true,
+				'upload_files'         => true,
+				'edit_published_posts' => false,
+				'publish_posts'        => false,
 			)
 		);
 		add_role( 'gov_approver', __( 'Approver', 'gov-workflow' ), $editor ? $editor->capabilities : array( 'read' => true ) );
@@ -48,11 +48,19 @@ register_deactivation_hook(
 /** Email approvers when something is submitted for review. */
 add_action(
 	'transition_post_status',
-	static function ( $new, $old, WP_Post $post ) {
-		if ( 'pending' !== $new || 'pending' === $old ) {
+	static function ( $new_status, $old_status, WP_Post $post ) {
+		if ( 'pending' !== $new_status || 'pending' === $old_status ) {
 			return;
 		}
-		$emails = wp_list_pluck( get_users( array( 'role__in' => array( 'gov_approver', 'editor', 'administrator' ), 'fields' => array( 'user_email' ) ) ), 'user_email' );
+		$emails = wp_list_pluck(
+			get_users(
+				array(
+					'role__in' => array( 'gov_approver', 'editor', 'administrator' ),
+					'fields'   => array( 'user_email' ),
+				)
+			),
+			'user_email'
+		);
 		$emails = apply_filters( 'gov_workflow_reviewers', $emails, $post );
 		if ( ! $emails ) {
 			return;
@@ -116,7 +124,13 @@ add_action(
 						'meta_key'    => 'gov_review_by', // phpcs:ignore WordPress.DB.SlowDBQuery
 						'orderby'     => 'meta_value',
 						'order'       => 'ASC',
-						'meta_query'  => array( array( 'key' => 'gov_review_by', 'value' => current_time( 'Y-m-d' ), 'compare' => '<=' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
+						'meta_query'  => array(
+					array(
+					'key'     => 'gov_review_by',
+					'value'   => current_time( 'Y-m-d' ),
+					'compare' => '<=',
+						),
+					), // phpcs:ignore WordPress.DB.SlowDBQuery
 					)
 				);
 				if ( ! $pages ) {

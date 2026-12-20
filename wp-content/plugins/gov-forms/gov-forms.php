@@ -43,8 +43,14 @@ add_action(
 						'help'     => __( 'One field per line: type | label | required | options. Types: text, email, tel, number, date, textarea, select, radio, checkbox. Example: select | Request type | required | Pothole, Streetlight, Other', 'gov-forms' ),
 					),
 					'recipients' => array( 'label' => __( 'Send submissions to (emails, comma separated)', 'gov-forms' ) ),
-					'success'    => array( 'type' => 'textarea', 'label' => __( 'Confirmation message', 'gov-forms' ) ),
-					'store'      => array( 'type' => 'checkbox', 'label' => __( 'Keep submissions in the site', 'gov-forms' ) ),
+					'success'    => array(
+						'type'  => 'textarea',
+						'label' => __( 'Confirmation message', 'gov-forms' ),
+					),
+					'store'      => array(
+						'type'  => 'checkbox',
+						'label' => __( 'Keep submissions in the site', 'gov-forms' ),
+					),
 				),
 			)
 		);
@@ -59,11 +65,19 @@ add_action(
 				'supports'       => array( 'title' ),
 				'display_fields' => false,
 				'fields'         => array(
-					'form'   => array( 'type' => 'post', 'post_type' => 'gov_form', 'label' => __( 'Form', 'gov-forms' ) ),
+					'form'   => array(
+						'type'      => 'post',
+						'post_type' => 'gov_form',
+						'label'     => __( 'Form', 'gov-forms' ),
+					),
 					'status' => array(
 						'type'    => 'select',
 						'label'   => __( 'Status', 'gov-forms' ),
-						'options' => array( 'new' => __( 'New', 'gov-forms' ), 'in_progress' => __( 'In progress', 'gov-forms' ), 'done' => __( 'Done', 'gov-forms' ) ),
+						'options' => array(
+							'new'         => __( 'New', 'gov-forms' ),
+							'in_progress' => __( 'In progress', 'gov-forms' ),
+							'done'        => __( 'Done', 'gov-forms' ),
+						),
 					),
 				),
 			)
@@ -112,7 +126,7 @@ add_action(
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['gov_form_id'] ) ) { // phpcs:ignore WordPress.Security
 			return;
 		}
-		$form_id = absint( $_POST['gov_form_id'] );
+		$form_id = absint( $_POST['gov_form_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is checked on the next line, per form.
 		$form    = get_post( $form_id );
 		if ( ! $form || 'gov_form' !== $form->post_type || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_gov_nonce'] ?? '' ) ), 'gov_form_' . $form_id ) ) {
 			return;
@@ -123,11 +137,14 @@ add_action(
 			$GLOBALS['gov_forms_state'][ $form_id ] = array( 'done' => true );
 			return;
 		}
-		$fields = Spec::parse( \Grepic\GovCore\Registry::get( $form_id, 'spec' ) );
-		$raw    = isset( $_POST['gov'] ) && is_array( $_POST['gov'] ) ? wp_unslash( $_POST['gov'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated by Spec.
+		$fields                  = Spec::parse( \Grepic\GovCore\Registry::get( $form_id, 'spec' ) );
+		$raw                     = isset( $_POST['gov'] ) && is_array( $_POST['gov'] ) ? wp_unslash( $_POST['gov'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated by Spec.
 		list( $values, $errors ) = Spec::validate( $fields, $raw );
 		if ( $errors ) {
-			$GLOBALS['gov_forms_state'][ $form_id ] = array( 'values' => $values, 'errors' => $errors );
+			$GLOBALS['gov_forms_state'][ $form_id ] = array(
+				'values' => $values,
+				'errors' => $errors,
+			);
 			return;
 		}
 		$lines = array();
@@ -188,7 +205,15 @@ add_action(
 			wp_die( esc_html__( 'Not allowed.', 'gov-forms' ), 403 );
 		}
 		$fields  = Spec::parse( \Grepic\GovCore\Registry::get( $form_id, 'spec' ) );
-		$entries = get_posts( array( 'post_type' => 'gov_form_entry', 'post_status' => 'private', 'numberposts' => -1, 'meta_key' => 'gov_form', 'meta_value' => (string) $form_id ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		$entries = get_posts(
+			array(
+				'post_type'   => 'gov_form_entry',
+				'post_status' => 'private',
+				'numberposts' => -1,
+				'meta_key'    => 'gov_form',
+				'meta_value'  => (string) $form_id,
+			)
+		); // phpcs:ignore WordPress.DB.SlowDBQuery
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="form-' . $form_id . '.csv"' );
 		$out = fopen( 'php://output', 'w' );

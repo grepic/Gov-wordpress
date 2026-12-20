@@ -22,7 +22,7 @@ final class Checker {
 		if ( '' === $html ) {
 			return array();
 		}
-		$doc = new \DOMDocument();
+		$doc  = new \DOMDocument();
 		$prev = libxml_use_internal_errors( true );
 		$doc->loadHTML( '<?xml encoding="utf-8"?><div id="gov-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
 		libxml_clear_errors();
@@ -133,7 +133,7 @@ final class Checker {
 			'iframe-title'         => 'Embedded frame has no title.',
 			'video-captions'       => 'Video has no captions track.',
 		);
-		$msg = $messages[ $code ] ?? $code;
+		$msg      = $messages[ $code ] ?? $code;
 		return function_exists( '__' ) ? __( $msg, 'gov-accessibility' ) : $msg; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
 	}
 }

@@ -81,9 +81,4 @@ final class Sanitizer {
 		$d = \DateTimeImmutable::createFromFormat( '!Y-m-d\TH:i', $value );
 		return ( $d && $d->format( 'Y-m-d\TH:i' ) === $value ) ? $value : '';
 	}
-
-	/** REST/meta schema type for a field type. */
-	public static function schema_type( string $type ): string {
-		return 'string';
-	}
 }

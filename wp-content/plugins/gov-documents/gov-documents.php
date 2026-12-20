@@ -27,11 +27,26 @@ add_action(
 				'slug'     => 'documents',
 				'icon'     => 'dashicons-media-document',
 				'fields'   => array(
-					'file'               => array( 'type' => 'attachment', 'label' => __( 'File', 'gov-documents' ), 'required' => true ),
+					'file'               => array(
+						'type'     => 'attachment',
+						'label'    => __( 'File', 'gov-documents' ),
+						'required' => true,
+					),
 					'document_number'    => array( 'label' => __( 'Document number', 'gov-documents' ) ),
-					'issued'             => array( 'type' => 'date', 'label' => __( 'Date issued', 'gov-documents' ) ),
-					'accessible'         => array( 'type' => 'checkbox', 'label' => __( 'Accessibility checked (WCAG 2.1 AA)', 'gov-documents' ), 'hidden' => true ),
-					'alternative_format' => array( 'type' => 'url', 'label' => __( 'Accessible alternative (HTML)', 'gov-documents' ), 'link_text' => __( 'Read the accessible version', 'gov-documents' ) ),
+					'issued'             => array(
+						'type'  => 'date',
+						'label' => __( 'Date issued', 'gov-documents' ),
+					),
+					'accessible'         => array(
+						'type'   => 'checkbox',
+						'label'  => __( 'Accessibility checked (WCAG 2.1 AA)', 'gov-documents' ),
+						'hidden' => true,
+					),
+					'alternative_format' => array(
+						'type'      => 'url',
+						'label'     => __( 'Accessible alternative (HTML)', 'gov-documents' ),
+						'link_text' => __( 'Read the accessible version', 'gov-documents' ),
+					),
 				),
 				'schema'   => static fn( WP_Post $p ) => array(
 					'@type'         => 'DigitalDocument',
@@ -58,7 +73,7 @@ add_filter(
 	'the_content',
 	static function ( $content ) {
 		if ( is_singular( 'gov_document' ) && in_the_loop() && '1' !== \Grepic\GovCore\Registry::get( get_the_ID(), 'accessible' ) ) {
-			$notice = apply_filters(
+			$notice   = apply_filters(
 				'gov_documents_access_notice',
 				__( 'If you need this document in another format, contact us and we will provide it.', 'gov-documents' )
 			);

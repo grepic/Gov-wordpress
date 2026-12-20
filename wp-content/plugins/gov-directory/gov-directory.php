@@ -29,12 +29,29 @@ add_action(
 				'supports' => array( 'title', 'editor', 'thumbnail', 'revisions', 'page-attributes' ),
 				'fields'   => array(
 					'job_title'  => array( 'label' => __( 'Title / role', 'gov-directory' ) ),
-					'department' => array( 'type' => 'post', 'post_type' => 'gov_department', 'label' => __( 'Department', 'gov-directory' ) ),
-					'phone'      => array( 'type' => 'tel', 'label' => __( 'Phone', 'gov-directory' ) ),
-					'email'      => array( 'type' => 'email', 'label' => __( 'Email', 'gov-directory' ) ),
+					'department' => array(
+						'type'      => 'post',
+						'post_type' => 'gov_department',
+						'label'     => __( 'Department', 'gov-directory' ),
+					),
+					'phone'      => array(
+						'type'  => 'tel',
+						'label' => __( 'Phone', 'gov-directory' ),
+					),
+					'email'      => array(
+						'type'  => 'email',
+						'label' => __( 'Email', 'gov-directory' ),
+					),
 					'office'     => array( 'label' => __( 'Office / location', 'gov-directory' ) ),
-					'website'    => array( 'type' => 'url', 'label' => __( 'Website', 'gov-directory' ) ),
-					'term_ends'  => array( 'type' => 'date', 'label' => __( 'Term ends', 'gov-directory' ), 'help' => __( 'For elected and appointed officials.', 'gov-directory' ) ),
+					'website'    => array(
+						'type'  => 'url',
+						'label' => __( 'Website', 'gov-directory' ),
+					),
+					'term_ends'  => array(
+						'type'  => 'date',
+						'label' => __( 'Term ends', 'gov-directory' ),
+						'help'  => __( 'For elected and appointed officials.', 'gov-directory' ),
+					),
 				),
 				'schema'   => static fn( WP_Post $p ) => array_filter(
 					array(
@@ -65,7 +82,13 @@ add_action(
 	'pre_get_posts',
 	static function ( WP_Query $q ) {
 		if ( ! is_admin() && $q->is_main_query() && ( $q->is_post_type_archive( 'gov_person' ) || $q->is_tax( 'gov_directory_group' ) ) ) {
-			$q->set( 'orderby', array( 'menu_order' => 'ASC', 'title' => 'ASC' ) );
+			$q->set(
+				'orderby',
+				array(
+					'menu_order' => 'ASC',
+					'title'      => 'ASC',
+				)
+			);
 			$q->set( 'posts_per_page', 50 );
 		}
 	}

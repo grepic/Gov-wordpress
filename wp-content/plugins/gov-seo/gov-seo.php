@@ -20,7 +20,14 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'admin_init',
 	static function () {
-		register_setting( 'gov_seo', 'gov_seo_org', array( 'type' => 'array', 'sanitize_callback' => 'gov_seo_sanitize' ) );
+		register_setting(
+			'gov_seo',
+			'gov_seo_org',
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => 'gov_seo_sanitize',
+			)
+		);
 	}
 );
 function gov_seo_sanitize( $v ): array {
@@ -44,11 +51,25 @@ add_action(
 			'manage_options',
 			'gov-seo',
 			static function () {
-				$o = wp_parse_args( get_option( 'gov_seo_org', array() ), array( 'type' => 'GovernmentOrganization', 'name' => get_bloginfo( 'name' ), 'telephone' => '', 'email' => '', 'address' => '', 'same_as' => '' ) );
+				$o = wp_parse_args(
+					get_option( 'gov_seo_org', array() ),
+					array(
+						'type'      => 'GovernmentOrganization',
+						'name'      => get_bloginfo( 'name' ),
+						'telephone' => '',
+						'email'     => '',
+						'address'   => '',
+						'same_as'   => '',
+					)
+				);
 				echo '<div class="wrap"><h1>' . esc_html__( 'SEO & organization', 'gov-seo' ) . '</h1><form method="post" action="options.php">';
 				settings_fields( 'gov_seo' );
 				echo '<table class="form-table" role="presentation">';
-				foreach ( array( 'name' => __( 'Organization name', 'gov-seo' ), 'telephone' => __( 'Main phone', 'gov-seo' ), 'email' => __( 'Main email', 'gov-seo' ) ) as $k => $label ) {
+				foreach ( array(
+					'name'      => __( 'Organization name', 'gov-seo' ),
+					'telephone' => __( 'Main phone', 'gov-seo' ),
+					'email'     => __( 'Main email', 'gov-seo' ),
+				) as $k => $label ) {
 					printf( '<tr><th scope="row"><label for="gov-seo-%1$s">%2$s</label></th><td><input class="regular-text" id="gov-seo-%1$s" name="gov_seo_org[%1$s]" value="%3$s"></td></tr>', esc_attr( $k ), esc_html( $label ), esc_attr( $o[ $k ] ) );
 				}
 				printf( '<tr><th scope="row"><label for="gov-seo-address">%s</label></th><td><textarea class="large-text" rows="3" id="gov-seo-address" name="gov_seo_org[address]">%s</textarea></td></tr>', esc_html__( 'Address', 'gov-seo' ), esc_textarea( $o['address'] ) );

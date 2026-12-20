@@ -34,7 +34,8 @@ final class Spec {
 			$name = $base;
 			$i    = 2;
 			while ( isset( $names[ $name ] ) ) {
-				$name = $base . '_' . $i++;
+				$name = $base . '_' . $i;
+				++$i;
 			}
 			$names[ $name ] = true;
 			$fields[]       = array(

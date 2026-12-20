@@ -27,15 +27,42 @@ add_action(
 				'slug'     => 'locations',
 				'icon'     => 'dashicons-location',
 				'fields'   => array(
-					'address' => array( 'type' => 'textarea', 'label' => __( 'Address', 'gov-maps' ) ),
-					'lat'     => array( 'type' => 'number', 'label' => __( 'Latitude', 'gov-maps' ), 'required' => true, 'hidden' => true ),
-					'lng'     => array( 'type' => 'number', 'label' => __( 'Longitude', 'gov-maps' ), 'required' => true, 'hidden' => true ),
-					'phone'   => array( 'type' => 'tel', 'label' => __( 'Phone', 'gov-maps' ) ),
-					'hours'   => array( 'type' => 'textarea', 'label' => __( 'Hours', 'gov-maps' ) ),
+					'address' => array(
+						'type'  => 'textarea',
+						'label' => __( 'Address', 'gov-maps' ),
+					),
+					'lat'     => array(
+						'type'     => 'number',
+						'label'    => __( 'Latitude', 'gov-maps' ),
+						'required' => true,
+						'hidden'   => true,
+					),
+					'lng'     => array(
+						'type'     => 'number',
+						'label'    => __( 'Longitude', 'gov-maps' ),
+						'required' => true,
+						'hidden'   => true,
+					),
+					'phone'   => array(
+						'type'  => 'tel',
+						'label' => __( 'Phone', 'gov-maps' ),
+					),
+					'hours'   => array(
+						'type'  => 'textarea',
+						'label' => __( 'Hours', 'gov-maps' ),
+					),
 				),
 			)
 		);
-		$r->taxonomy( 'gov_location_type', array( 'gov_location' ), array( 'label' => __( 'Location types', 'gov-maps' ), 'slug' => 'location-type', 'terms' => array( 'Parks', 'Facilities', 'Libraries', 'Public safety', 'Schools' ) ) );
+		$r->taxonomy(
+			'gov_location_type',
+			array( 'gov_location' ),
+			array(
+				'label' => __( 'Location types', 'gov-maps' ),
+				'slug'  => 'location-type',
+				'terms' => array( 'Parks', 'Facilities', 'Libraries', 'Public safety', 'Schools' ),
+			)
+		);
 	}
 );
 
@@ -48,10 +75,27 @@ add_action(
 add_shortcode(
 	'gov_map',
 	static function ( $atts ) {
-		$a    = shortcode_atts( array( 'type' => '', 'post_type' => 'gov_location', 'height' => '420' ), $atts, 'gov_map' );
-		$args = array( 'post_type' => sanitize_key( $a['post_type'] ), 'numberposts' => 500 );
+		$a    = shortcode_atts(
+			array(
+				'type'      => '',
+				'post_type' => 'gov_location',
+				'height'    => '420',
+			),
+			$atts,
+			'gov_map'
+		);
+		$args = array(
+			'post_type'   => sanitize_key( $a['post_type'] ),
+			'numberposts' => 500,
+		);
 		if ( $a['type'] && 'gov_location' === $args['post_type'] ) {
-			$args['tax_query'] = array( array( 'taxonomy' => 'gov_location_type', 'field' => 'slug', 'terms' => sanitize_title( $a['type'] ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$args['tax_query'] = array(
+				array(
+					'taxonomy' => 'gov_location_type',
+					'field'    => 'slug',
+					'terms'    => sanitize_title( $a['type'] ),
+				),
+			); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 		$points = array();
 		$list   = '';
@@ -61,7 +105,12 @@ add_shortcode(
 			if ( ! is_numeric( $lat ) || ! is_numeric( $lng ) ) {
 				continue;
 			}
-			$points[] = array( 'lat' => (float) $lat, 'lng' => (float) $lng, 'title' => get_the_title( $p ), 'url' => get_permalink( $p ) );
+			$points[] = array(
+				'lat'   => (float) $lat,
+				'lng'   => (float) $lng,
+				'title' => get_the_title( $p ),
+				'url'   => get_permalink( $p ),
+			);
 			$list    .= sprintf( '<li><a href="%s">%s</a>%s</li>', esc_url( get_permalink( $p ) ), esc_html( get_the_title( $p ) ), \Grepic\GovCore\Registry::get( $p->ID, 'address' ) ? ' – ' . esc_html( \Grepic\GovCore\Registry::get( $p->ID, 'address' ) ) : '' );
 		}
 		if ( ! $points ) {
@@ -98,7 +147,15 @@ add_shortcode(
 add_shortcode(
 	'gov_arcgis',
 	static function ( $atts ) {
-		$a = shortcode_atts( array( 'url' => '', 'title' => '', 'height' => '600' ), $atts, 'gov_arcgis' );
+		$a = shortcode_atts(
+			array(
+				'url'    => '',
+				'title'  => '',
+				'height' => '600',
+			),
+			$atts,
+			'gov_arcgis'
+		);
 		if ( ! wp_http_validate_url( $a['url'] ) || '' === trim( $a['title'] ) ) {
 			return current_user_can( 'edit_posts' ) ? '<p>' . esc_html__( 'gov_arcgis needs a valid url and a title.', 'gov-maps' ) . '</p>' : '';
 		}

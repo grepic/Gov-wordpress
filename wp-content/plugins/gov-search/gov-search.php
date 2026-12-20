@@ -79,8 +79,14 @@ add_action(
 				'methods'             => 'GET',
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'q'        => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
-					'per_page' => array( 'default' => 10, 'sanitize_callback' => 'absint' ),
+					'q'        => array(
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'per_page' => array(
+						'default'           => 10,
+						'sanitize_callback' => 'absint',
+					),
 				),
 				'callback'            => static function ( WP_REST_Request $req ) {
 					$q     = (string) $req['q'];
@@ -104,7 +110,12 @@ add_action(
 							'modified' => get_post_modified_time( DATE_ATOM, true, $p ),
 						);
 					}
-					return rest_ensure_response( array( 'query' => $q, 'results' => array_values( $out ) ) );
+					return rest_ensure_response(
+						array(
+							'query'   => $q,
+							'results' => array_values( $out ),
+						)
+					);
 				},
 			)
 		);
@@ -126,7 +137,7 @@ add_action(
 			return;
 		}
 		header( 'Content-Type: text/plain; charset=utf-8' );
-		$lines   = array( '# ' . get_bloginfo( 'name' ), '', '> ' . get_bloginfo( 'description' ), '', '## Sections', '' );
+		$lines = array( '# ' . get_bloginfo( 'name' ), '', '> ' . get_bloginfo( 'description' ), '', '## Sections', '' );
 		foreach ( \Grepic\GovCore\Registry::instance()->types() as $name => $t ) {
 			$link = get_post_type_archive_link( $name );
 			if ( $link && is_post_type_viewable( $name ) ) {
@@ -136,7 +147,13 @@ add_action(
 		$lines[] = '';
 		$lines[] = '## Key pages';
 		$lines[] = '';
-		foreach ( get_pages( array( 'parent' => 0, 'sort_column' => 'menu_order', 'number' => 30 ) ) as $page ) {
+		foreach ( get_pages(
+			array(
+				'parent'      => 0,
+				'sort_column' => 'menu_order',
+				'number'      => 30,
+			)
+		) as $page ) {
 			$lines[] = '- [' . get_the_title( $page ) . '](' . get_permalink( $page ) . ')';
 		}
 		$lines[] = '';

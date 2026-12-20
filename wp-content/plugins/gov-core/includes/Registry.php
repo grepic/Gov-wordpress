@@ -57,7 +57,7 @@ final class Registry {
 			$this->taxonomies[ $name ]['object_types'] = array_values( array_unique( array_merge( $this->taxonomies[ $name ]['object_types'], $object_types ) ) );
 			return $this;
 		}
-		$args['object_types']       = $object_types;
+		$args['object_types']      = $object_types;
 		$this->taxonomies[ $name ] = $args;
 		return $this;
 	}
@@ -67,7 +67,10 @@ final class Registry {
 		if ( isset( $this->taxonomies[ $taxonomy ] ) ) {
 			$this->taxonomies[ $taxonomy ]['object_types'][] = $type;
 		} else {
-			$this->taxonomies[ $taxonomy ] = array( 'object_types' => array( $type ), 'pending' => true );
+			$this->taxonomies[ $taxonomy ] = array(
+				'object_types' => array( $type ),
+				'pending'      => true,
+			);
 		}
 		return $this;
 	}
@@ -92,10 +95,10 @@ final class Registry {
 	public function normalize_fields( array $fields ): array {
 		$out = array();
 		foreach ( $fields as $key => $field ) {
-			$field         = is_string( $field ) ? array( 'label' => $field ) : $field;
-			$field['type'] = in_array( $field['type'] ?? 'text', Sanitizer::TYPES, true ) ? ( $field['type'] ?? 'text' ) : 'text';
-			$field['key']  = $key;
-			$field['meta'] = 'gov_' . $key;
+			$field             = is_string( $field ) ? array( 'label' => $field ) : $field;
+			$field['type']     = in_array( $field['type'] ?? 'text', Sanitizer::TYPES, true ) ? ( $field['type'] ?? 'text' ) : 'text';
+			$field['key']      = $key;
+			$field['meta']     = 'gov_' . $key;
 			$field['label']    = $field['label'] ?? ucfirst( str_replace( '_', ' ', $key ) );
 			$field['required'] = ! empty( $field['required'] );
 			$out[ $key ]       = $field;

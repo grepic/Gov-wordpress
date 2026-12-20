@@ -41,8 +41,15 @@ add_action(
 							'emergency' => __( 'Emergency', 'gov-alerts' ),
 						),
 					),
-					'expires'  => array( 'type' => 'datetime', 'label' => __( 'Show until', 'gov-alerts' ), 'help' => __( 'The banner disappears automatically after this time.', 'gov-alerts' ) ),
-					'link'     => array( 'type' => 'url', 'label' => __( 'More information link', 'gov-alerts' ) ),
+					'expires'  => array(
+						'type'  => 'datetime',
+						'label' => __( 'Show until', 'gov-alerts' ),
+						'help'  => __( 'The banner disappears automatically after this time.', 'gov-alerts' ),
+					),
+					'link'     => array(
+						'type'  => 'url',
+						'label' => __( 'More information link', 'gov-alerts' ),
+					),
 				),
 			)
 		);
@@ -53,13 +60,23 @@ add_action(
 function gov_alerts_active(): array {
 	$now    = current_time( 'Y-m-d\TH:i' );
 	$alerts = array_filter(
-		get_posts( array( 'post_type' => 'gov_alert', 'numberposts' => 10, 'post_status' => 'publish' ) ),
+		get_posts(
+			array(
+				'post_type'   => 'gov_alert',
+				'numberposts' => 10,
+				'post_status' => 'publish',
+			)
+		),
 		static function ( WP_Post $p ) use ( $now ) {
 			$exp = \Grepic\GovCore\Registry::get( $p->ID, 'expires' );
 			return '' === $exp || $exp > $now;
 		}
 	);
-	$rank = array( 'emergency' => 0, 'warning' => 1, 'info' => 2 );
+	$rank   = array(
+		'emergency' => 0,
+		'warning'   => 1,
+		'info'      => 2,
+	);
 	usort( $alerts, static fn( $a, $b ) => ( $rank[ \Grepic\GovCore\Registry::get( $a->ID, 'severity' ) ] ?? 3 ) <=> ( $rank[ \Grepic\GovCore\Registry::get( $b->ID, 'severity' ) ] ?? 3 ) );
 	return $alerts;
 }

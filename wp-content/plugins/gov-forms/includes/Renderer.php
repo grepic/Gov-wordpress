@@ -37,7 +37,10 @@ final class Renderer {
 		$invalid  = $error ? ' aria-invalid="true" aria-describedby="' . esc_attr( $fid ) . '-error"' : '';
 		$err_html = $error ? '<span class="gov-field-error" id="' . esc_attr( $fid ) . '-error"><span class="screen-reader-text">' . esc_html__( 'Error:', 'gov-forms' ) . '</span> ' . esc_html( $error ) . '</span>' : '';
 		$label    = esc_html( $f['label'] ) . ( $f['required'] ? '' : ' <span class="gov-optional">(' . esc_html__( 'optional', 'gov-forms' ) . ')</span>' );
-		$auto     = array( 'email' => 'email', 'tel' => 'tel' );
+		$auto     = array(
+			'email' => 'email',
+			'tel'   => 'tel',
+		);
 
 		if ( 'radio' === $f['type'] ) {
 			$out = '<fieldset class="gov-field" id="' . esc_attr( $fid ) . '"' . ( $error ? ' aria-describedby="' . esc_attr( $fid ) . '-error"' : '' ) . '><legend>' . $label . '</legend>' . $err_html;

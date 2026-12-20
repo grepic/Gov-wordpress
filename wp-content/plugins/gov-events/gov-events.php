@@ -29,15 +29,39 @@ add_action(
 				'slug'     => 'events',
 				'icon'     => 'dashicons-calendar-alt',
 				'fields'   => array(
-					'start'            => array( 'type' => 'datetime', 'label' => __( 'Starts', 'gov-events' ), 'required' => true ),
-					'end'              => array( 'type' => 'datetime', 'label' => __( 'Ends', 'gov-events' ) ),
+					'start'            => array(
+						'type'     => 'datetime',
+						'label'    => __( 'Starts', 'gov-events' ),
+						'required' => true,
+					),
+					'end'              => array(
+						'type'  => 'datetime',
+						'label' => __( 'Ends', 'gov-events' ),
+					),
 					'location'         => array( 'label' => __( 'Location', 'gov-events' ) ),
-					'address'          => array( 'type' => 'textarea', 'label' => __( 'Address', 'gov-events' ) ),
-					'online_url'       => array( 'type' => 'url', 'label' => __( 'Online link', 'gov-events' ) ),
-					'registration_url' => array( 'type' => 'url', 'label' => __( 'Registration', 'gov-events' ), 'link_text' => __( 'Register', 'gov-events' ) ),
-					'cost'             => array( 'label' => __( 'Cost', 'gov-events' ), 'help' => __( 'Leave empty for free events.', 'gov-events' ) ),
+					'address'          => array(
+						'type'  => 'textarea',
+						'label' => __( 'Address', 'gov-events' ),
+					),
+					'online_url'       => array(
+						'type'  => 'url',
+						'label' => __( 'Online link', 'gov-events' ),
+					),
+					'registration_url' => array(
+						'type'      => 'url',
+						'label'     => __( 'Registration', 'gov-events' ),
+						'link_text' => __( 'Register', 'gov-events' ),
+					),
+					'cost'             => array(
+						'label' => __( 'Cost', 'gov-events' ),
+						'help'  => __( 'Leave empty for free events.', 'gov-events' ),
+					),
 					'organizer'        => array( 'label' => __( 'Organizer', 'gov-events' ) ),
-					'accessibility'    => array( 'type' => 'textarea', 'label' => __( 'Accessibility information', 'gov-events' ), 'help' => __( 'Step-free access, interpreters, how to request accommodations.', 'gov-events' ) ),
+					'accessibility'    => array(
+						'type'  => 'textarea',
+						'label' => __( 'Accessibility information', 'gov-events' ),
+						'help'  => __( 'Step-free access, interpreters, how to request accommodations.', 'gov-events' ),
+					),
 				),
 				'schema'   => 'gov_events_schema',
 			)
@@ -98,11 +122,25 @@ add_action(
 		$q->set(
 			'meta_query',
 			$past
-				? array( array( 'key' => 'gov_start', 'value' => $now, 'compare' => '<' ) )
+				? array(
+					array(
+						'key'     => 'gov_start',
+						'value'   => $now,
+						'compare' => '<',
+					),
+				)
 				: array(
 					'relation' => 'OR',
-					array( 'key' => 'gov_start', 'value' => $now, 'compare' => '>=' ),
-					array( 'key' => 'gov_end', 'value' => $now, 'compare' => '>=' ),
+					array(
+						'key'     => 'gov_start',
+						'value'   => $now,
+						'compare' => '>=',
+					),
+					array(
+						'key'     => 'gov_end',
+						'value'   => $now,
+						'compare' => '>=',
+					),
 				)
 		);
 	}
@@ -115,7 +153,7 @@ add_action(
 		if ( empty( $_GET['ical'] ) || ! ( is_post_type_archive( 'gov_event' ) || is_singular( 'gov_event' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}
-		$posts = is_singular() ? array( get_post() ) : get_posts(
+		$posts  = is_singular() ? array( get_post() ) : get_posts(
 			array(
 				'post_type'   => 'gov_event',
 				'numberposts' => 200,

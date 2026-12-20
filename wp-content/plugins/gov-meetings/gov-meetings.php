@@ -27,7 +27,11 @@ add_action(
 				'slug'     => 'meetings',
 				'icon'     => 'dashicons-groups',
 				'fields'   => array(
-					'start'       => array( 'type' => 'datetime', 'label' => __( 'Date and time', 'gov-meetings' ), 'required' => true ),
+					'start'       => array(
+						'type'     => 'datetime',
+						'label'    => __( 'Date and time', 'gov-meetings' ),
+						'required' => true,
+					),
 					'status'      => array(
 						'type'    => 'select',
 						'label'   => __( 'Status', 'gov-meetings' ),
@@ -39,11 +43,27 @@ add_action(
 						),
 					),
 					'location'    => array( 'label' => __( 'Location', 'gov-meetings' ) ),
-					'virtual_url' => array( 'type' => 'url', 'label' => __( 'Join online', 'gov-meetings' ) ),
-					'agenda'      => array( 'type' => 'attachment', 'label' => __( 'Agenda', 'gov-meetings' ) ),
-					'packet'      => array( 'type' => 'attachment', 'label' => __( 'Agenda packet', 'gov-meetings' ) ),
-					'minutes'     => array( 'type' => 'attachment', 'label' => __( 'Minutes', 'gov-meetings' ) ),
-					'video_url'   => array( 'type' => 'url', 'label' => __( 'Recording', 'gov-meetings' ), 'link_text' => __( 'Watch the recording', 'gov-meetings' ) ),
+					'virtual_url' => array(
+						'type'  => 'url',
+						'label' => __( 'Join online', 'gov-meetings' ),
+					),
+					'agenda'      => array(
+						'type'  => 'attachment',
+						'label' => __( 'Agenda', 'gov-meetings' ),
+					),
+					'packet'      => array(
+						'type'  => 'attachment',
+						'label' => __( 'Agenda packet', 'gov-meetings' ),
+					),
+					'minutes'     => array(
+						'type'  => 'attachment',
+						'label' => __( 'Minutes', 'gov-meetings' ),
+					),
+					'video_url'   => array(
+						'type'      => 'url',
+						'label'     => __( 'Recording', 'gov-meetings' ),
+						'link_text' => __( 'Watch the recording', 'gov-meetings' ),
+					),
 				),
 				'schema'   => static fn( WP_Post $p ) => array_filter(
 					array(
@@ -87,7 +107,15 @@ add_action(
 add_shortcode(
 	'gov_meetings',
 	static function ( $atts ) {
-		$a    = shortcode_atts( array( 'body' => '', 'upcoming' => '0', 'limit' => '10' ), $atts, 'gov_meetings' );
+		$a    = shortcode_atts(
+			array(
+				'body'     => '',
+				'upcoming' => '0',
+				'limit'    => '10',
+			),
+			$atts,
+			'gov_meetings'
+		);
 		$args = array(
 			'post_type'   => 'gov_meeting',
 			'numberposts' => (int) $a['limit'],
@@ -96,10 +124,22 @@ add_shortcode(
 			'order'       => '1' === $a['upcoming'] ? 'ASC' : 'DESC',
 		);
 		if ( '1' === $a['upcoming'] ) {
-			$args['meta_query'] = array( array( 'key' => 'gov_start', 'value' => current_time( 'Y-m-d\TH:i' ), 'compare' => '>=' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$args['meta_query'] = array(
+				array(
+					'key'     => 'gov_start',
+					'value'   => current_time( 'Y-m-d\TH:i' ),
+					'compare' => '>=',
+				),
+			); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 		if ( $a['body'] ) {
-			$args['tax_query'] = array( array( 'taxonomy' => 'gov_public_body', 'field' => 'slug', 'terms' => sanitize_title( $a['body'] ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$args['tax_query'] = array(
+				array(
+					'taxonomy' => 'gov_public_body',
+					'field'    => 'slug',
+					'terms'    => sanitize_title( $a['body'] ),
+				),
+			); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 		$rows = '';
 		foreach ( get_posts( $args ) as $p ) {

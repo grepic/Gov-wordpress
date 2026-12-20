@@ -27,13 +27,40 @@ add_action(
 				'slug'     => 'places',
 				'icon'     => 'dashicons-location-alt',
 				'fields'   => array(
-					'address'     => array( 'type' => 'textarea', 'label' => __( 'Address', 'gov-tourism' ) ),
-					'phone'       => array( 'type' => 'tel', 'label' => __( 'Phone', 'gov-tourism' ) ),
-					'website'     => array( 'type' => 'url', 'label' => __( 'Website', 'gov-tourism' ) ),
-					'booking_url' => array( 'type' => 'url', 'label' => __( 'Book', 'gov-tourism' ), 'link_text' => __( 'Book now', 'gov-tourism' ), 'help' => __( 'Outbound booking clicks are tracked as referrals by Gov Analytics.', 'gov-tourism' ) ),
-					'lat'         => array( 'type' => 'number', 'label' => __( 'Latitude', 'gov-tourism' ), 'hidden' => true ),
-					'lng'         => array( 'type' => 'number', 'label' => __( 'Longitude', 'gov-tourism' ), 'hidden' => true ),
-					'partner'     => array( 'type' => 'post', 'post_type' => 'page', 'label' => __( 'Partner page', 'gov-tourism' ), 'hidden' => true ),
+					'address'     => array(
+						'type'  => 'textarea',
+						'label' => __( 'Address', 'gov-tourism' ),
+					),
+					'phone'       => array(
+						'type'  => 'tel',
+						'label' => __( 'Phone', 'gov-tourism' ),
+					),
+					'website'     => array(
+						'type'  => 'url',
+						'label' => __( 'Website', 'gov-tourism' ),
+					),
+					'booking_url' => array(
+						'type'      => 'url',
+						'label'     => __( 'Book', 'gov-tourism' ),
+						'link_text' => __( 'Book now', 'gov-tourism' ),
+						'help'      => __( 'Outbound booking clicks are tracked as referrals by Gov Analytics.', 'gov-tourism' ),
+					),
+					'lat'         => array(
+						'type'   => 'number',
+						'label'  => __( 'Latitude', 'gov-tourism' ),
+						'hidden' => true,
+					),
+					'lng'         => array(
+						'type'   => 'number',
+						'label'  => __( 'Longitude', 'gov-tourism' ),
+						'hidden' => true,
+					),
+					'partner'     => array(
+						'type'      => 'post',
+						'post_type' => 'page',
+						'label'     => __( 'Partner page', 'gov-tourism' ),
+						'hidden'    => true,
+					),
 				),
 				'schema'   => static fn( WP_Post $p ) => array_filter(
 					array(
@@ -60,8 +87,23 @@ add_action(
 				),
 			)
 		);
-		$r->taxonomy( 'gov_town', array( 'gov_listing', 'gov_itinerary' ), array( 'label' => __( 'Towns', 'gov-tourism' ), 'slug' => 'town' ) );
-		$r->taxonomy( 'gov_listing_category', array( 'gov_listing' ), array( 'label' => __( 'Listing categories', 'gov-tourism' ), 'slug' => 'place-category', 'terms' => array( 'Stay', 'Eat & drink', 'Outdoors', 'Arts & history', 'Shopping' ) ) );
+		$r->taxonomy(
+			'gov_town',
+			array( 'gov_listing', 'gov_itinerary' ),
+			array(
+				'label' => __( 'Towns', 'gov-tourism' ),
+				'slug'  => 'town',
+			)
+		);
+		$r->taxonomy(
+			'gov_listing_category',
+			array( 'gov_listing' ),
+			array(
+				'label' => __( 'Listing categories', 'gov-tourism' ),
+				'slug'  => 'place-category',
+				'terms' => array( 'Stay', 'Eat & drink', 'Outdoors', 'Arts & history', 'Shopping' ),
+			)
+		);
 		// Harmless when Gov Events is off: WordPress ignores unknown object types.
 		$r->attach( 'gov_town', 'gov_event' );
 	}

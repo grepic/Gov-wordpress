@@ -27,8 +27,15 @@ add_action(
 				'slug'     => 'jobs',
 				'icon'     => 'dashicons-businessperson',
 				'fields'   => array(
-					'department'      => array( 'type' => 'post', 'post_type' => 'gov_department', 'label' => __( 'Department', 'gov-jobs' ) ),
-					'closing_date'    => array( 'type' => 'date', 'label' => __( 'Closing date', 'gov-jobs' ) ),
+					'department'      => array(
+						'type'      => 'post',
+						'post_type' => 'gov_department',
+						'label'     => __( 'Department', 'gov-jobs' ),
+					),
+					'closing_date'    => array(
+						'type'  => 'date',
+						'label' => __( 'Closing date', 'gov-jobs' ),
+					),
 					'salary'          => array( 'label' => __( 'Salary', 'gov-jobs' ) ),
 					'employment_type' => array(
 						'type'    => 'select',
@@ -42,7 +49,11 @@ add_action(
 						),
 					),
 					'location'        => array( 'label' => __( 'Location', 'gov-jobs' ) ),
-					'apply_url'       => array( 'type' => 'url', 'label' => __( 'Apply', 'gov-jobs' ), 'link_text' => __( 'Apply for this job', 'gov-jobs' ) ),
+					'apply_url'       => array(
+						'type'      => 'url',
+						'label'     => __( 'Apply', 'gov-jobs' ),
+						'link_text' => __( 'Apply for this job', 'gov-jobs' ),
+					),
 				),
 				'schema'   => static fn( WP_Post $p ) => array_filter(
 					array(
@@ -52,13 +63,27 @@ add_action(
 						'datePosted'         => get_post_time( 'Y-m-d', false, $p ),
 						'validThrough'       => \Grepic\GovCore\Registry::get( $p->ID, 'closing_date' ),
 						'employmentType'     => \Grepic\GovCore\Registry::get( $p->ID, 'employment_type' ),
-						'hiringOrganization' => array( '@type' => 'GovernmentOrganization', 'name' => get_bloginfo( 'name' ), 'sameAs' => home_url() ),
-						'jobLocation'        => array( '@type' => 'Place', 'address' => \Grepic\GovCore\Registry::get( $p->ID, 'location' ) ?: get_bloginfo( 'name' ) ),
+						'hiringOrganization' => array(
+							'@type'  => 'GovernmentOrganization',
+							'name'   => get_bloginfo( 'name' ),
+							'sameAs' => home_url(),
+						),
+						'jobLocation'        => array(
+							'@type'   => 'Place',
+							'address' => \Grepic\GovCore\Registry::get( $p->ID, 'location' ) ?: get_bloginfo( 'name' ),
+						),
 					)
 				),
 			)
 		);
-		$r->taxonomy( 'gov_job_category', array( 'gov_job' ), array( 'label' => __( 'Job categories', 'gov-jobs' ), 'slug' => 'job-category' ) );
+		$r->taxonomy(
+			'gov_job_category',
+			array( 'gov_job' ),
+			array(
+				'label' => __( 'Job categories', 'gov-jobs' ),
+				'slug'  => 'job-category',
+			)
+		);
 	}
 );
 
@@ -71,8 +96,15 @@ add_action(
 				'meta_query',
 				array(
 					'relation' => 'OR',
-					array( 'key' => 'gov_closing_date', 'compare' => 'NOT EXISTS' ),
-					array( 'key' => 'gov_closing_date', 'value' => current_time( 'Y-m-d' ), 'compare' => '>=' ),
+					array(
+						'key'     => 'gov_closing_date',
+						'compare' => 'NOT EXISTS',
+					),
+					array(
+						'key'     => 'gov_closing_date',
+						'value'   => current_time( 'Y-m-d' ),
+						'compare' => '>=',
+					),
 				)
 			);
 		}

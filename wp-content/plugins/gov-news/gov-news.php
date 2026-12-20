@@ -27,8 +27,11 @@ add_action(
 				'slug'     => 'news',
 				'icon'     => 'dashicons-megaphone',
 				'fields'   => array(
-					'subtitle'     => array( 'label' => __( 'Subtitle', 'gov-news' ) ),
-					'source_url'   => array( 'type' => 'url', 'label' => __( 'Original source', 'gov-news' ) ),
+					'subtitle'      => array( 'label' => __( 'Subtitle', 'gov-news' ) ),
+					'source_url'    => array(
+						'type'  => 'url',
+						'label' => __( 'Original source', 'gov-news' ),
+					),
 					'media_contact' => array( 'label' => __( 'Media contact', 'gov-news' ) ),
 				),
 				'schema'   => static function ( WP_Post $p ) {
@@ -39,7 +42,10 @@ add_action(
 						'dateModified'  => get_post_modified_time( DATE_ATOM, false, $p ),
 						'url'           => get_permalink( $p ),
 						'image'         => get_the_post_thumbnail_url( $p, 'large' ) ?: null,
-						'publisher'     => array( '@type' => 'GovernmentOrganization', 'name' => get_bloginfo( 'name' ) ),
+						'publisher'     => array(
+							'@type' => 'GovernmentOrganization',
+							'name'  => get_bloginfo( 'name' ),
+						),
 					);
 				},
 			)

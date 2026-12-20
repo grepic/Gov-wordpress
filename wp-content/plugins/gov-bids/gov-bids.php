@@ -27,7 +27,10 @@ add_action(
 				'slug'     => 'bids',
 				'icon'     => 'dashicons-portfolio',
 				'fields'   => array(
-					'number'        => array( 'label' => __( 'Solicitation number', 'gov-bids' ), 'required' => true ),
+					'number'        => array(
+						'label'    => __( 'Solicitation number', 'gov-bids' ),
+						'required' => true,
+					),
 					'status'        => array(
 						'type'    => 'select',
 						'label'   => __( 'Status', 'gov-bids' ),
@@ -38,16 +41,43 @@ add_action(
 							'cancelled' => __( 'Cancelled', 'gov-bids' ),
 						),
 					),
-					'due'           => array( 'type' => 'datetime', 'label' => __( 'Responses due', 'gov-bids' ), 'required' => true ),
-					'questions_due' => array( 'type' => 'datetime', 'label' => __( 'Questions due', 'gov-bids' ) ),
-					'prebid'        => array( 'type' => 'datetime', 'label' => __( 'Pre-bid meeting', 'gov-bids' ) ),
-					'documents'     => array( 'type' => 'attachment', 'label' => __( 'Solicitation document', 'gov-bids' ) ),
-					'portal_url'    => array( 'type' => 'url', 'label' => __( 'Submit / e-procurement portal', 'gov-bids' ) ),
-					'contact_email' => array( 'type' => 'email', 'label' => __( 'Contact', 'gov-bids' ) ),
+					'due'           => array(
+						'type'     => 'datetime',
+						'label'    => __( 'Responses due', 'gov-bids' ),
+						'required' => true,
+					),
+					'questions_due' => array(
+						'type'  => 'datetime',
+						'label' => __( 'Questions due', 'gov-bids' ),
+					),
+					'prebid'        => array(
+						'type'  => 'datetime',
+						'label' => __( 'Pre-bid meeting', 'gov-bids' ),
+					),
+					'documents'     => array(
+						'type'  => 'attachment',
+						'label' => __( 'Solicitation document', 'gov-bids' ),
+					),
+					'portal_url'    => array(
+						'type'  => 'url',
+						'label' => __( 'Submit / e-procurement portal', 'gov-bids' ),
+					),
+					'contact_email' => array(
+						'type'  => 'email',
+						'label' => __( 'Contact', 'gov-bids' ),
+					),
 				),
 			)
 		);
-		$r->taxonomy( 'gov_bid_category', array( 'gov_bid' ), array( 'label' => __( 'Bid categories', 'gov-bids' ), 'slug' => 'bid-category', 'terms' => array( 'Construction', 'Professional services', 'Goods', 'Technology' ) ) );
+		$r->taxonomy(
+			'gov_bid_category',
+			array( 'gov_bid' ),
+			array(
+				'label' => __( 'Bid categories', 'gov-bids' ),
+				'slug'  => 'bid-category',
+				'terms' => array( 'Construction', 'Professional services', 'Goods', 'Technology' ),
+			)
+		);
 	}
 );
 
@@ -62,8 +92,15 @@ function gov_bids_close_expired(): int {
 				'numberposts' => -1,
 				'fields'      => 'ids',
 				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery
-					array( 'key' => 'gov_status', 'value' => 'open' ),
-					array( 'key' => 'gov_due', 'value' => current_time( 'Y-m-d\TH:i' ), 'compare' => '<' ),
+					array(
+			'key'   => 'gov_status',
+			'value' => 'open',
+				),
+					array(
+				'key'     => 'gov_due',
+				'value'   => current_time( 'Y-m-d\TH:i' ),
+				'compare' => '<',
+				),
 				),
 			)
 		) as $id

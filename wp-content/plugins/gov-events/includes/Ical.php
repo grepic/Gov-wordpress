@@ -30,7 +30,10 @@ final class Ical {
 				$lines[] = 'DTEND;TZID=' . $tz . ':' . $end;
 			}
 			$lines[] = 'SUMMARY:' . self::text( (string) $e['title'] );
-			foreach ( array( 'location' => 'LOCATION', 'description' => 'DESCRIPTION' ) as $k => $prop ) {
+			foreach ( array(
+				'location'    => 'LOCATION',
+				'description' => 'DESCRIPTION',
+			) as $k => $prop ) {
 				if ( ! empty( $e[ $k ] ) ) {
 					$lines[] = $prop . ':' . self::text( (string) $e[ $k ] );
 				}
@@ -63,7 +66,8 @@ final class Ical {
 		}
 		$out   = '';
 		$limit = 75; // The first line holds 75 octets, continuation lines 74 plus the leading space.
-		while ( strlen( $line ) > $limit ) {
+		$len   = strlen( $line );
+		while ( $len > $limit ) {
 			$cut = $limit;
 			// Do not split a multibyte UTF-8 character.
 			while ( $cut > 0 && ( ord( $line[ $cut ] ) & 0xC0 ) === 0x80 ) {
@@ -72,6 +76,7 @@ final class Ical {
 			$out  .= substr( $line, 0, $cut ) . "\r\n ";
 			$line  = substr( $line, $cut );
 			$limit = 74;
+			$len   = strlen( $line );
 		}
 		return $out . $line;
 	}

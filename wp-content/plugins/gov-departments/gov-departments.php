@@ -30,10 +30,22 @@ add_action(
 				'supports'     => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'page-attributes' ),
 				'fields'       => array(
 					'head'    => array( 'label' => __( 'Director / head', 'gov-departments' ) ),
-					'phone'   => array( 'type' => 'tel', 'label' => __( 'Phone', 'gov-departments' ) ),
-					'email'   => array( 'type' => 'email', 'label' => __( 'Email', 'gov-departments' ) ),
-					'address' => array( 'type' => 'textarea', 'label' => __( 'Address', 'gov-departments' ) ),
-					'hours'   => array( 'type' => 'textarea', 'label' => __( 'Office hours', 'gov-departments' ) ),
+					'phone'   => array(
+						'type'  => 'tel',
+						'label' => __( 'Phone', 'gov-departments' ),
+					),
+					'email'   => array(
+						'type'  => 'email',
+						'label' => __( 'Email', 'gov-departments' ),
+					),
+					'address' => array(
+						'type'  => 'textarea',
+						'label' => __( 'Address', 'gov-departments' ),
+					),
+					'hours'   => array(
+						'type'  => 'textarea',
+						'label' => __( 'Office hours', 'gov-departments' ),
+					),
 				),
 				'schema'       => static fn( WP_Post $p ) => array_filter(
 					array(
@@ -56,17 +68,31 @@ add_action(
 				'slug'     => 'services',
 				'icon'     => 'dashicons-clipboard',
 				'fields'   => array(
-					'department'      => array( 'type' => 'post', 'post_type' => 'gov_department', 'label' => __( 'Department', 'gov-departments' ) ),
-					'online_url'      => array( 'type' => 'url', 'label' => __( 'Do it online', 'gov-departments' ), 'link_text' => __( 'Start online', 'gov-departments' ) ),
+					'department'      => array(
+						'type'      => 'post',
+						'post_type' => 'gov_department',
+						'label'     => __( 'Department', 'gov-departments' ),
+					),
+					'online_url'      => array(
+						'type'      => 'url',
+						'label'     => __( 'Do it online', 'gov-departments' ),
+						'link_text' => __( 'Start online', 'gov-departments' ),
+					),
 					'fee'             => array( 'label' => __( 'Fee', 'gov-departments' ) ),
 					'processing_time' => array( 'label' => __( 'Processing time', 'gov-departments' ) ),
-					'eligibility'     => array( 'type' => 'textarea', 'label' => __( 'Who can apply', 'gov-departments' ) ),
+					'eligibility'     => array(
+						'type'  => 'textarea',
+						'label' => __( 'Who can apply', 'gov-departments' ),
+					),
 				),
 				'schema'   => static fn( WP_Post $p ) => array(
 					'@type'    => 'GovernmentService',
 					'name'     => get_the_title( $p ),
 					'url'      => get_permalink( $p ),
-					'provider' => array( '@type' => 'GovernmentOrganization', 'name' => get_bloginfo( 'name' ) ),
+					'provider' => array(
+						'@type' => 'GovernmentOrganization',
+						'name'  => get_bloginfo( 'name' ),
+					),
 				),
 			)
 		);

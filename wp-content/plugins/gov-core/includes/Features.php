@@ -40,13 +40,24 @@ final class Features {
 				'file'        => $file,
 				'name'        => $data['Name'],
 				'description' => $data['Description'],
-				'group'       => ( $data['GovGroup'] ?? '' ) ?: 'Content',
-				'required'    => 'yes' === strtolower( (string) ( $data['GovRequired'] ?? '' ) ),
+				'group'       => self::header( $data, 'GovGroup' ) ?: 'Content',
+				'required'    => 'yes' === strtolower( self::header( $data, 'GovRequired' ) ),
 				'active'      => is_plugin_active( $file ),
 			);
 		}
 		ksort( $out );
 		return $out;
+	}
+
+	/**
+	 * Reads a custom header. get_file_data() keys extra headers by their
+	 * header name ("Gov Required"), so accept that and the short key.
+	 *
+	 * @param array<string,mixed> $data Plugin data.
+	 * @param string              $key  Key of self::HEADERS.
+	 */
+	private static function header( array $data, string $key ): string {
+		return trim( (string) ( $data[ self::HEADERS[ $key ] ] ?? $data[ $key ] ?? '' ) );
 	}
 
 	public static function headers( array $headers ): array {

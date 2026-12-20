@@ -92,7 +92,16 @@ final class Redirects {
 		if ( '/' === $source || '' === trim( $target ) ) {
 			return false;
 		}
-		return false !== $wpdb->replace( self::table(), array( 'source' => $source, 'target' => $target, 'code' => $code, 'hits' => 0 ), array( '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return false !== $wpdb->replace(
+			self::table(),
+			array(
+				'source' => $source,
+				'target' => $target,
+				'code'   => $code,
+				'hits'   => 0,
+			),
+			array( '%s', '%s', '%d', '%d' )
+		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	public static function lookup( string $source ): ?array {
