@@ -236,7 +236,7 @@ final class Files {
 		if ( isset( self::$uploading[ $file ] ) ) {
 			return;
 		}
-		if ( $item && ! in_array( (string) $item, get_post_meta( $file, self::ITEMS ), true ) ) {
+		if ( $item && ! in_array( (string) $item, get_post_meta( $file, self::ITEMS, false ), true ) ) {
 			add_post_meta( $file, self::ITEMS, (string) $item );
 		}
 		update_post_meta( $file, self::META, '1' );
@@ -258,7 +258,7 @@ final class Files {
 		foreach ( $files as $file ) {
 			delete_post_meta( $file, self::ITEMS, (string) $item );
 			// Another item that is still members-only keeps the file closed.
-			if ( ! get_post_meta( $file, self::ITEMS ) ) {
+			if ( ! get_post_meta( $file, self::ITEMS, false ) ) {
 				delete_post_meta( $file, self::META );
 				self::move( $file, false );
 			}
@@ -310,8 +310,10 @@ final class Files {
 		}
 		$stem = '' !== (string) $ext ? substr( $name, 0, -strlen( $ext ) ) : $name;
 		$try  = $stem;
-		for ( $i = 1; isset( $used[ strtolower( $try ) ] ) || ( $i > 1 && file_exists( $dir . '/' . $try . $ext ) ); $i++ ) {
-			$try = $stem . '-' . ( $i + 1 );
+		$i    = 1;
+		while ( isset( $used[ strtolower( $try ) ] ) || ( $i > 1 && file_exists( $dir . '/' . $try . $ext ) ) ) {
+			++$i;
+			$try = $stem . '-' . $i;
 		}
 		return $try . $ext;
 	}
