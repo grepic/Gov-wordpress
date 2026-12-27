@@ -75,7 +75,7 @@ final class Files {
 	}
 
 	/** Flag or a file field changed. */
-	public static function on_meta( $meta_id, $post_id, $key, $value ): void {
+	public static function on_meta( $meta_id, $post_id, $key, $value ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- arguments of the WordPress hook.
 		$post = get_post( (int) $post_id );
 		if ( ! $post || ! in_array( $post->post_type, GOV_PORTAL_TYPES, true ) ) {
 			return;
@@ -87,7 +87,7 @@ final class Files {
 		}
 	}
 
-	public static function on_meta_deleted( $meta_ids, $post_id, $key ): void {
+	public static function on_meta_deleted( $meta_ids, $post_id, $key ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- arguments of the WordPress hook.
 		if ( self::META === $key && in_array( get_post_type( (int) $post_id ), GOV_PORTAL_TYPES, true ) ) {
 			self::release_item( (int) $post_id );
 		}
@@ -319,6 +319,7 @@ final class Files {
 	/** The closed folder: not served by Apache or IIS, and with a name nobody can guess for other servers. */
 	public static function dir(): string {
 		static $ready = array();
+
 		$name = (string) get_option( 'gov_portal_dir' );
 		if ( '' === $name ) {
 			$name = 'gov-portal-' . strtolower( wp_generate_password( 24, false ) );
