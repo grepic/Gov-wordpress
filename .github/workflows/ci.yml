@@ -52,4 +52,4 @@ jobs:
           php-version: '8.3'
           tools: composer
       - run: composer install --no-interaction --prefer-dist
-      - run: vendor/bin/phpcs --report=summary
+      - run: vendor/bin/phpcs --report=full
