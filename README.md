@@ -36,7 +36,7 @@ Každá funkce je samostatný plugin a pro každou zakázku se zapne jen to, co 
 | gov-analytics | GA4 se souhlasem (Consent Mode v2), odchozí odkazy, stahování | |
 | gov-redirects | Přesměrování ze starého webu, import CSV, API pro headless frontend | |
 | gov-workflow | Role autor odboru / schvalovatel, e-mail ke schválení, revize obsahu, automatické stažení obsahu k datu | |
-| gov-portal | Obsah jen pro členy (portál rady, partneři) | |
+| gov-portal | Obsah jen pro členy (portál rady, partneři) včetně jeho souborů: soubory se přesunou do zavřené složky a otevřou se jen po přihlášení, bez nastavení serveru; soubor, který používá i veřejná stránka, zůstane veřejný | |
 | gov-tourism | Turistika: místa, itineráře, obce | |
 | gov-econdev | Ekonomický rozvoj: volné pozemky a budovy, site selector, pobídky | |
 | gov-newsletter | Odběr novinek s tématy, potvrzením e-mailem, odhlášením jedním klikem, exportem CSV a webhookem do GovDelivery/Mailchimpu; „Notify me“: po zveřejnění novinky, akce, zasedání nebo výstrahy pošle e-mail odběratelům tématu nebo předá zprávu nástroji pro SMS | |
